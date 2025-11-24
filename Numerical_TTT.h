@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "BoardGame_Classes.h"
 #include <vector>
 #include <string>
@@ -31,7 +31,6 @@ private:
 class NumTicTacToeUI : public UI<int> {
 public:
     NumTicTacToeUI();
-
     Move<int>* get_move(Player<int>* player) override;
     Player<int>* create_player(std::string& name, int symbol, PlayerType type) override;
 };
