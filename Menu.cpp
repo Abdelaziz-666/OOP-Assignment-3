@@ -4,6 +4,8 @@
 #include "ObstaclesTTT.h"
 #include "WordTTT.h"
 #include "SUS_Game.h"
+#include "MisereTicTacToe.h"
+
 using namespace std;
 
 int main() {
@@ -13,6 +15,7 @@ int main() {
         cout << "=== Games Menu ===\n";
         cout << "1. SUS Game\n";
         cout << "4. Word Tic-Tac-Toe\n";
+        cout << "5. Misere Tic-Tac-Toe\n";
         cout <<"7. 4X4 Tic-Tac-Toe\n";
         cout << "9. Numerical Tic-Tac-Toe\n";
         cout << "10. Obstacles Tic-Tac-Toe \n";
@@ -29,6 +32,8 @@ int main() {
             break;
         case 7: 
             playTTT4x4();
+        case 5:
+            run_misere_game();
             break;
         case 9:
             playNumericalTTT();
