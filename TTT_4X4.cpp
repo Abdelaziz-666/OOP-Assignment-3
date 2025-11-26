@@ -87,18 +87,125 @@ bool TTT4_Board::game_is_over(Player<char>* player) {
 // Constructor with game name and some UI ID
 TTT4_UI::TTT4_UI() : UI<char>("Welcome to 4x4 Moving Tic-Tac-Toe", 3) {}
 
+int minimax(
+    TTT4_Board& board,
+    char mySymbol,
+    char oppSymbol,
+    int depth,
+    int& fromX,
+    int& fromY,
+    int& toX,
+    int& toY,
+    bool isMaxPlayer
+) {
+    // Simple evaluation
+    Player<char> me("AI", mySymbol, PlayerType::AI);
+    Player<char> opp("OPP", oppSymbol, PlayerType::AI);
+
+    if (board.is_win(&me)) return 10;
+    if (board.is_win(&opp)) return -10;
+    if (depth == 0) return 0;
+
+    int bestScore = isMaxPlayer ? -1000 : 1000;
+
+    for (int row = 0; row < 4; row++) {
+        for (int col = 0; col < 4; col++) {
+
+            bool isMyPiece =
+                isMaxPlayer
+                ? (board.get_board_matrix()[row][col] == mySymbol)
+                : (board.get_board_matrix()[row][col] == oppSymbol);
+
+            if (isMyPiece) {
+
+                int dirX[] = { 1, -1, 0, 0 };
+                int dirY[] = { 0, 0, 1, -1 };
+
+                for (int dir = 0; dir < 4; dir++) {
+
+                    int nextX = row + dirX[dir];
+                    int nextY = col + dirY[dir];
+
+                    bool insideBoard =
+                        nextX >= 0 && nextX < 4 &&
+                        nextY >= 0 && nextY < 4;
+
+                    if (insideBoard &&
+                        board.get_board_matrix()[nextX][nextY] == TTT4_Board::blank_symbol) {
+
+                        TTT4_Board tempBoard = board;
+
+                        tempBoard.move_token(
+                            row,
+                            col,
+                            nextX,
+                            nextY,
+                            isMaxPlayer ? mySymbol : oppSymbol
+                        );
+
+                        int tmpFromX, tmpFromY, tmpToX, tmpToY;
+
+                        int score = minimax(
+                            tempBoard,
+                            mySymbol,
+                            oppSymbol,
+                            depth - 1,
+                            tmpFromX,
+                            tmpFromY,
+                            tmpToX,
+                            tmpToY,
+                            !isMaxPlayer
+                        );
+
+                        if (isMaxPlayer && score > bestScore) {
+                            bestScore = score;
+                            fromX = row;
+                            fromY = col;
+                            toX = nextX;
+                            toY = nextY;
+                        }
+                        else if (!isMaxPlayer && score < bestScore) {
+                            bestScore = score;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return bestScore;
+}
+
+
+
 // Global variables to store source cell for moves
 int g_from_x = -1, g_from_y = -1;
 
 // Get move from human or computer
 Move<char>* TTT4_UI::get_move(Player<char>* player) {
-    int to_x, to_y;
+    int to_x = -1, to_y = -1;
 
     if (player->get_type() == PlayerType::HUMAN) {
         cout << player->get_name() << "'s turn. Enter from_x from_y to_x to_y (0-3): ";
         cin >> g_from_x >> g_from_y >> to_x >> to_y;
     }
-    else {
+    else if (player->get_type() == PlayerType::AI) {
+        char my_symbol = player->get_symbol();
+        char opp_symbol = (my_symbol == 'X') ? 'O' : 'X';
+        int best_from_x = -1, best_from_y = -1, best_to_x = -1, best_to_y = -1;
+        TTT4_Board board_copy = *dynamic_cast<TTT4_Board*>(player->get_board_ptr());
+        minimax(board_copy, my_symbol, opp_symbol, 3, best_from_x, best_from_y, best_to_x, best_to_y, true);
+
+        g_from_x = best_from_x;
+        g_from_y = best_from_y;
+        to_x = best_to_x;
+        to_y = best_to_y;
+
+        cout << player->get_name() << " (SMART AI) moves from "
+            << g_from_x << "," << g_from_y << " to "
+            << to_x << "," << to_y << endl;
+    }
+    else if (player->get_type() == PlayerType::RANDOM) {
         // COMPUTER: pick first movable token and adjacent empty cell
         auto b = player->get_board_ptr()->get_board_matrix();
         bool found = false;
@@ -135,7 +242,44 @@ void playTTT4x4() {
     TTT4_UI* ui = new TTT4_UI();
     TTT4_Board* board = new TTT4_Board();
 
-    Player<char>** players = ui->setup_players();  // ask for human/computer players
+    Player<char>* players[2];
+
+    string name;
+    int type_choice;
+    cout << "Enter name for Player 1: ";
+    cin >> name;
+    cout << "Is Player 2 \n1. Human \n2. Smart Ai \n3. Random Computer\n ";
+    cin >> type_choice;
+    PlayerType p1_type;
+    if (type_choice == 2) {
+        p1_type = PlayerType::AI;
+    }
+    else if (type_choice == 3) {
+        p1_type = PlayerType::RANDOM;
+    }
+    else {
+        p1_type = PlayerType::HUMAN;
+    }
+    players[0] = ui->create_player(name, 'X', p1_type);
+
+    // setup Player 2
+    cout << "Enter name for Player 2: ";
+    cin >> name;
+    cout << "Is Player 2 \n1. Human \n2. Smart Ai \n3.Random Computer\n ";
+    cin >> type_choice;
+    PlayerType p2_type;
+    if (type_choice == 2) {
+        p2_type = PlayerType::AI;
+    }
+    else if (type_choice == 3) {
+        p2_type = PlayerType::RANDOM;
+    }
+    else {
+        p2_type = PlayerType::HUMAN;
+    }
+
+    players[1] = ui->create_player(name, 'O', p2_type);
+
 
     GameManager<char> game(board, players, ui);   // create game manager
     game.run();                                   // run the game loop
@@ -143,7 +287,6 @@ void playTTT4x4() {
     // Cleanup memory
     delete players[0];
     delete players[1];
-    delete[] players;
     delete board;
     delete ui;
 }

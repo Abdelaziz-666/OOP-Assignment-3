@@ -32,6 +32,7 @@ int main() {
             break;
         case 7: 
             playTTT4x4();
+            break;
         case 5:
             run_misere_game();
             break;
