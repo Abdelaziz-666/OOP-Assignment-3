@@ -1,0 +1,47 @@
+﻿  Memory_TTT.cpp
+F:\Assign 3 C++ OOP\TOP\Memory_TTT.h(10,23): warning C4566: character represented by universal-character-name '\u20E0' cannot be represented in the current code page (1252)
+  (compiling source file 'Memory_TTT.cpp')
+  
+F:\Assign 3 C++ OOP\TOP\Memory_TTT.cpp(91,15): warning C4244: 'argument': conversion from 'time_t' to 'unsigned int', possible loss of data
+F:\Assign 3 C++ OOP\TOP\BoardGame_classes.h(243,18): warning C4267: 'initializing': conversion from 'size_t' to 'int', possible loss of data
+  (compiling source file 'Memory_TTT.cpp')
+      F:\Assign 3 C++ OOP\TOP\BoardGame_classes.h(243,18):
+      the template instantiation context (the oldest one first) is
+          F:\Assign 3 C++ OOP\TOP\Memory_TTT.h(24,25):
+          see reference to class template instantiation 'UI<char>' being compiled
+          F:\Assign 3 C++ OOP\TOP\BoardGame_classes.h(240,18):
+          while compiling class template member function 'void UI<char>::display_board_matrix(const std::vector<std::vector<T,std::allocator<char>>,std::allocator<std::vector<T,std::allocator<char>>>> &) const'
+          with
+          [
+              T=char
+          ]
+              F:\Assign 3 C++ OOP\TOP\BoardGame_classes.h(289,33):
+              see the first reference to 'UI<char>::display_board_matrix' in 'GameManager<char>::run'
+              F:\Assign 3 C++ OOP\TOP\Memory_TTT.cpp(100,13):
+              see the first reference to 'GameManager<char>::run' in 'playMemoryTTT'
+  
+F:\Assign 3 C++ OOP\TOP\BoardGame_classes.h(244,18): warning C4267: 'initializing': conversion from 'size_t' to 'int', possible loss of data
+  (compiling source file 'Memory_TTT.cpp')
+  
+  Menu.cpp
+F:\Assign 3 C++ OOP\TOP\Memory_TTT.h(10,23): warning C4566: character represented by universal-character-name '\u20E0' cannot be represented in the current code page (1252)
+  (compiling source file 'Menu.cpp')
+  
+F:\Assign 3 C++ OOP\TOP\BoardGame_Classes.h(243,18): warning C4267: 'initializing': conversion from 'size_t' to 'int', possible loss of data
+  (compiling source file 'Menu.cpp')
+      F:\Assign 3 C++ OOP\TOP\BoardGame_Classes.h(243,18):
+      the template instantiation context (the oldest one first) is
+          F:\Assign 3 C++ OOP\TOP\Numerical_TTT.h(37,31):
+          see reference to class template instantiation 'UI<int>' being compiled
+          F:\Assign 3 C++ OOP\TOP\BoardGame_Classes.h(240,18):
+          while compiling class template member function 'void UI<int>::display_board_matrix(const std::vector<std::vector<T,std::allocator<T>>,std::allocator<std::vector<T,std::allocator<T>>>> &) const'
+          with
+          [
+              T=int
+          ]
+  
+F:\Assign 3 C++ OOP\TOP\BoardGame_Classes.h(244,18): warning C4267: 'initializing': conversion from 'size_t' to 'int', possible loss of data
+  (compiling source file 'Menu.cpp')
+  
+  Generating Code...
+  TOP.vcxproj -> F:\Assign 3 C++ OOP\TOP\x64\Debug\TOP.exe
