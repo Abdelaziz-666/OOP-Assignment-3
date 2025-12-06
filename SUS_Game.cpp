@@ -1,201 +1,321 @@
+/**
+ * @file SUS_Game.cpp
+ * @brief Implementation of logic and Hybrid AI for SUS Game.
+ */
 #include "SUS_Game.h"
-#include <algorithm>
 #include <iostream>
+#include <iomanip>
+#include <vector>
 #include <limits>
 
 using namespace std;
-// ==================== SUS Board Implementation ====================
-// Constructor: initialize a 3x3 board with empty spaces and zero scores for both 'S' and 'U'.
-SUSBoard::SUSBoard() : Board<char>(3, 3) {
-    for (auto& row : board)
-        for (auto& cell : row)
-            cell = ' ';  // empty cell
-    scores['S'] = 0;
-    scores['U'] = 0;
-    n_moves = 0;      // number of moves made so far
+
+// ==========================================
+// Utility Functions
+// ==========================================
+
+char to_upper_manual(char c) {
+    if (c >= 'a' && c <= 'z') return c - 32;
+    return c;
 }
 
-// Update the board with a move
-// Check for valid bounds, empty cell, and correct symbol ('S' or 'U')
-// Update the board, increment move count, and update the score if a new "S-U-S" is formed.
-bool SUSBoard::update_board(Move<char>* move) {
-    int x = move->get_x();
-    int y = move->get_y();
-    char sym = move->get_symbol();
+int my_max(int a, int b) { return (a > b) ? a : b; }
+int my_min(int a, int b) { return (a < b) ? a : b; }
 
-    if (!in_bounds(x, y)) return false;
-    if (board[x][y] != ' ') return false;
-    if (sym != 'S' && sym != 'U') return false;
+// ==========================================
+// Implementation of SUS_Board
+// ==========================================
 
-    board[x][y] = sym;
+SUS_Board::SUS_Board() : Board<char>(3, 3) {
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < columns; j++) {
+            board[i][j] = ' ';
+        }
+    }
+}
+
+SUS_Board::~SUS_Board() {}
+
+int SUS_Board::count_new_sus(int r, int c, char symbol) {
+    int points = 0;
+    int dr[] = {-1, -1, -1, 0, 0, 1, 1, 1};
+    int dc[] = {-1, 0, 1, -1, 1, -1, 0, 1};
+
+    symbol = to_upper_manual(symbol);
+
+    if (symbol == 'U') {
+        if (c > 0 && c < 2 && board[r][c-1] == 'S' && board[r][c+1] == 'S') points++;
+        if (r > 0 && r < 2 && board[r-1][c] == 'S' && board[r+1][c] == 'S') points++;
+        if (r > 0 && r < 2 && c > 0 && c < 2 && board[r-1][c-1] == 'S' && board[r+1][c+1] == 'S') points++;
+        if (r > 0 && r < 2 && c > 0 && c < 2 && board[r-1][c+1] == 'S' && board[r+1][c-1] == 'S') points++;
+    }
+    else if (symbol == 'S') {
+        for (int i = 0; i < 8; i++) {
+            int r1 = r + dr[i];
+            int r2 = r + 2 * dr[i];
+            int c1 = c + dc[i];
+            int c2 = c + 2 * dc[i];
+
+            if (r2 >= 0 && r2 < 3 && c2 >= 0 && c2 < 3) {
+                if (board[r1][c1] == 'U' && board[r2][c2] == 'S') {
+                    points++;
+                }
+            }
+        }
+    }
+    return points;
+}
+
+bool SUS_Board::update_board(Move<char>* move) {
+    int r = move->get_x();
+    int c = move->get_y();
+
+    if (r < 0 || r >= rows || c < 0 || c >= columns || board[r][c] != ' ') {
+        return false;
+    }
+
+    char s = to_upper_manual(move->get_symbol());
+    board[r][c] = s;
+    int gained_points = count_new_sus(r, c, s);
+    int current_player_idx = n_moves % 2;
+    scores[current_player_idx] += gained_points;
     n_moves++;
-
-    int newPoints = count_SUS_involving_cell(x, y);  // count new "S-U-S" sequences involving this cell
-    if (newPoints > 0) scores[sym] += newPoints;
-
-    // Print current scores after each move
-    cout << "\n--- Current Score ---\n";
-    cout << "Player S: " << get_score_for('S') << "\n";
-    cout << "Player U: " << get_score_for('U') << "\n";
-    cout << "----------------------\n";
-
     return true;
 }
 
-// Count the number of "S-U-S" sequences that include the cell (x, y)
-// Check all 8 possible lines: 3 rows, 3 columns, 2 diagonals
-int SUSBoard::count_SUS_involving_cell(int x, int y) const {
-    int lines[8][3] = {
-        {0,1,2},{3,4,5},{6,7,8},   // rows
-        {0,3,6},{1,4,7},{2,5,8},   // columns
-        {0,4,8},{2,4,6}            // diagonals
-    };
-
-    int count = 0;
-    for (auto& L : lines) {
-        int r0 = L[0] / 3, c0 = L[0] % 3;
-        int r1 = L[1] / 3, c1 = L[1] % 3;
-        int r2 = L[2] / 3, c2 = L[2] % 3;
-
-        // only consider lines that include the current cell
-        bool includes = (r0 == x && c0 == y) || (r1 == x && c1 == y) || (r2 == x && c2 == y);
-        if (!includes) continue;
-
-        // check if the line forms "S-U-S"
-        if (board[r0][c0] == 'S' && board[r1][c1] == 'U' && board[r2][c2] == 'S')
-            count++;
-    }
-    return count;
+bool SUS_Board::game_is_over(Player<char>* player) {
+    return n_moves == 9;
 }
 
-// Get the score for a given symbol
-int SUSBoard::get_score_for(char symbol) const {
-    auto it = scores.find(symbol);
-    if (it == scores.end()) return 0;
-    return it->second;
+bool SUS_Board::is_win(Player<char>* player) { return false; }
+bool SUS_Board::is_lose(Player<char>* player) { return false; }
+bool SUS_Board::is_draw(Player<char>* player) { return game_is_over(player) && scores[0] == scores[1]; }
+
+
+// ==========================================
+// Implementation of SUS_UI
+// ==========================================
+
+SUS_UI::SUS_UI() : UI<char>("", 3) {}
+
+Player<char>* SUS_UI::create_player(string& name, char symbol, PlayerType type) {
+    return new Player<char>(name, symbol, type);
 }
 
-// Check if the player has won: they have more "S-U-S" sequences than the other player
-bool SUSBoard::is_win(Player<char>* player) {
-    if (n_moves < rows * columns) return false;  // game not finished yet
-    char sym = player->get_symbol();
-    char other = (sym == 'S') ? 'U' : 'S';
-    return get_score_for(sym) > get_score_for(other);
-}
+void SUS_UI::display_colored_board(SUS_Board& b) {
+    vector<vector<char>> matrix = b.get_board_matrix();
 
-// Check if the player has lost
-bool SUSBoard::is_lose(Player<char>* player) {
-    if (n_moves < rows * columns) return false;
-    char sym = player->get_symbol();
-    char other = (sym == 'S') ? 'U' : 'S';
-    return get_score_for(sym) < get_score_for(other);
-}
+    cout << "\n-----------------------------";
+    cout << "\nScore: Player 1 (S): " << RED << b.get_score(0) << RESET
+         << " | Player 2 (U): " << BLUE << b.get_score(1) << RESET;
+    cout << "\n-----------------------------\n";
 
-// Check if the game ended in a draw for the player
-bool SUSBoard::is_draw(Player<char>* player) {
-    if (n_moves < rows * columns) return false;
-    char sym = player->get_symbol();
-    char other = (sym == 'S') ? 'U' : 'S';
-    return get_score_for(sym) == get_score_for(other);
-}
+    cout << "     0   1   2\n";
+    cout << "   -------------\n";
 
-// Game over condition: win, lose, or draw
-bool SUSBoard::game_is_over(Player<char>* player) {
-    return is_win(player) || is_lose(player) || is_draw(player);
-}
-
-// ==================== SUS Player Implementation ====================
-// Constructor for SUSPlayer
-// Initialize the player with name, symbol, board pointer, and type (HUMAN/COMPUTER)
-SUSPlayer::SUSPlayer(const std::string& n, char symbol, Board<char>* b, PlayerType type)
-    : Player<char>(n, symbol, type)
-{
-    set_board_ptr(b);
-}
-
-// ==================== SUS UI Implementation ====================
-SUSUI::SUSUI() : UI<char>("Welcome to SUS (S-U-S)!", 1) {}
-
-// Get the next move for a player
-// If player is COMPUTER, pick the first empty cell
-// If HUMAN, ask for input until a valid move is provided
-Move<char>* SUSUI::get_move(Player<char>* player) {
-    if (player->get_type() == PlayerType::COMPUTER) {
-        Board<char>* bp = player->get_board_ptr();
-        for (int i = 0; i < bp->get_rows(); ++i)
-            for (int j = 0; j < bp->get_columns(); ++j)
-                if (bp->get_board_matrix()[i][j] == ' ')
-                    return new Move<char>(i, j, player->get_symbol());
-    }
-
-    int x, y;
-    char sym = player->get_symbol();
-    Board<char>* bp = player->get_board_ptr();
-
-    while (true) {
-        cout << player->get_name() << " (" << sym << ") - enter row and column (r c): ";
-        if (!(cin >> x >> y)) {
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            cout << "Invalid input. Try again.\n";
-            continue;
+    for (int i = 0; i < 3; ++i) {
+        cout << " " << i << " |";
+        for (int j = 0; j < 3; ++j) {
+            char cell = matrix[i][j];
+            if (cell == 'S') {
+                cout << " " << RED << BOLD << "S" << RESET << " |";
+            }
+            else if (cell == 'U') {
+                cout << " " << BLUE << BOLD << "U" << RESET << " |";
+            }
+            else {
+                cout << "   |";
+            }
         }
-        if (x < 0 || x >= bp->get_rows() || y < 0 || y >= bp->get_columns()) {
-            cout << "Out of bounds! Try again.\n";
-            continue;
+        cout << "\n   -------------\n";
+    }
+    cout << endl;
+}
+
+// ==========================================
+// Hybrid AI Implementation
+// ==========================================
+Move<char>* SUS_UI::get_move(Player<char>* player) {
+    SUS_Board* board = (SUS_Board*)player->get_board_ptr();
+    char playerSym = player->get_symbol();
+
+    if (player->get_type() == PlayerType::HUMAN) {
+        int r, c;
+        while (true) {
+            cout << "Player " << BOLD << player->get_name() << RESET << " ("
+                 << (playerSym == 'S' ? RED : BLUE) << playerSym << RESET << ")"
+                 << ", enter row and col (e.g., 1 1): ";
+            cin >> r >> c;
+
+            if (cin.fail()) { cin.clear(); cin.ignore(10000, '\n'); continue; }
+
+            if (r >= 0 && r < 3 && c >= 0 && c < 3 && board->get_board_matrix()[r][c] == ' ') {
+                return new Move<char>(r, c, playerSym);
+            }
+            cout << RED << "Invalid move! Try again." << RESET << "\n";
         }
-        if (bp->get_board_matrix()[x][y] != ' ') {
-            cout << "Cell (" << x << ", " << y << ") is already taken! Choose another cell.\n";
-            continue;
+    } else {
+        cout << YELLOW << player->get_name() << " is thinking..." << RESET << "\n";
+
+        char opponentSym = (playerSym == 'S') ? 'U' : 'S';
+        bool am_i_p1 = (board->get_n_moves() % 2 == 0);
+
+        // 1. Greedy Check
+        for(int i=0; i<3; ++i) {
+            for(int j=0; j<3; ++j) {
+                if(board->get_board_matrix()[i][j] == ' ') {
+                    SUS_Board temp = *board;
+                    Move<char> m(i, j, playerSym);
+                    temp.update_board(&m);
+                    int my_idx = am_i_p1 ? 0 : 1;
+                    if(temp.get_score(my_idx) > board->get_score(my_idx)) {
+                        return new Move<char>(i, j, playerSym);
+                    }
+                }
+            }
         }
-        return new Move<char>(x, y, sym);
+
+        // 2. Defense Check
+        for(int i=0; i<3; ++i) {
+            for(int j=0; j<3; ++j) {
+                if(board->get_board_matrix()[i][j] == ' ') {
+                    SUS_Board temp = *board;
+                    Move<char> m(i, j, opponentSym);
+                    temp.update_board(&m);
+                    int opp_idx = am_i_p1 ? 1 : 0;
+                    if(temp.get_score(opp_idx) > board->get_score(opp_idx)) {
+                        return new Move<char>(i, j, playerSym);
+                    }
+                }
+            }
+        }
+
+        // 3. Minimax Check
+        int bestScore = am_i_p1 ? -1000000 : 1000000;
+        Move<char>* bestMove = nullptr;
+        int firstR = -1, firstC = -1;
+
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                if (board->get_board_matrix()[i][j] == ' ') {
+                    if (firstR == -1) { firstR = i; firstC = j; }
+                    SUS_Board sim = *board;
+                    Move<char> m(i, j, playerSym);
+                    sim.update_board(&m);
+                    int score = minimax(sim, 9, !am_i_p1, opponentSym, playerSym);
+                    if (am_i_p1) {
+                        if (score > bestScore) {
+                            bestScore = score;
+                            if (bestMove) delete bestMove;
+                            bestMove = new Move<char>(i, j, playerSym);
+                        }
+                    } else {
+                        if (score < bestScore) {
+                            bestScore = score;
+                            if (bestMove) delete bestMove;
+                            bestMove = new Move<char>(i, j, playerSym);
+                        }
+                    }
+                }
+            }
+        }
+        if (bestMove) return bestMove;
+        return new Move<char>(firstR, firstC, playerSym);
     }
 }
 
-// Create a player object (HUMAN or COMPUTER)
-Player<char>* SUSUI::create_player(std::string& name, char symbol, PlayerType type) {
-    return new SUSPlayer(name, symbol, nullptr, type);
+int SUS_UI::minimax(SUS_Board& board, int depth, bool isMaximizing, char currentSym, char opponentSym) {
+    if (depth == 0 || board.game_is_over(nullptr)) {
+        return (board.get_score(0) - board.get_score(1));
+    }
+    int bestVal = isMaximizing ? -1000000 : 1000000;
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            if (board.get_board_matrix()[i][j] == ' ') {
+                SUS_Board bSim = board;
+                Move<char> m(i, j, currentSym);
+                bSim.update_board(&m);
+                int val = minimax(bSim, depth - 1, !isMaximizing, opponentSym, currentSym);
+                if (isMaximizing) bestVal = my_max(bestVal, val);
+                else bestVal = my_min(bestVal, val);
+            }
+        }
+    }
+    return bestVal;
 }
 
-// ==================== Play SUS Game ====================
+int SUS_UI::evaluate_board(SUS_Board& board) { return board.get_score(0) - board.get_score(1); }
+
+// ==========================================
+// Main Game Loop
+// ==========================================
+
 void playSUSGame() {
-    SUSBoard board;
-    SUSUI ui;
+    int choice;
+    cout << YELLOW << "=== " << BOLD << "SUS Game" << RESET << YELLOW << " ===\n" << RESET;
+    cout << "1. Human vs Human\n";
+    cout << "2. Human vs Smart AI\n";
+    cout << "3. AI vs AI\n";
+    cout << "Enter choice: ";
+    cin >> choice;
 
-    string name[2];
-    PlayerType type[2];
+    Player<char>** players = new Player<char>*[2];
+    SUS_Board* board = new SUS_Board();
+    SUS_UI* ui = new SUS_UI();
 
-    // Ask each player if they are HUMAN or COMPUTER and get their name if human
-    for (int i = 0; i < 2; ++i) {
-        cout << "Do you want Player " << i + 1 << " (" << (i == 0 ? 'S' : 'U')
-            << ") to be a \n 1. Human \n 2. Computer ";
-        char choice;
-        cin >> choice;
-        type[i] = (choice == '2') ? PlayerType::COMPUTER : PlayerType::HUMAN;
-
-        if (type[i] == PlayerType::HUMAN) {
-            cout << "Enter name for Player " << i + 1 << " (" << (i == 0 ? 'S' : 'U') << "): ";
-            cin >> name[i];
+    if (choice == 3) {
+        players[0] = new Player<char>("AI 1", 'S', PlayerType::COMPUTER);
+        players[1] = new Player<char>("AI 2", 'U', PlayerType::COMPUTER);
+    }
+    else {
+        string name1;
+        char p1_sym;
+        cout << "Enter Player 1 name: "; cin >> name1;
+        while (true) {
+            cout << "Choose symbol (" << RED << "S" << RESET << "/" << BLUE << "U" << RESET << "): ";
+            cin >> p1_sym;
+            p1_sym = to_upper_manual(p1_sym);
+            if(p1_sym == 'S' || p1_sym == 'U') break;
         }
+        players[0] = new Player<char>(name1, p1_sym, PlayerType::HUMAN);
+
+        char p2_sym = (p1_sym == 'S') ? 'U' : 'S';
+        if (choice == 2) players[1] = new Player<char>("Computer", p2_sym, PlayerType::COMPUTER);
         else {
-            name[i] = "Computer " + to_string(i + 1);  // default name for computer
+            string name2; cout << "Enter Player 2 name: "; cin >> name2;
+            players[1] = new Player<char>(name2, p2_sym, PlayerType::HUMAN);
         }
     }
 
-    // Create players
-    Player<char>* players[2];
-    players[0] = new SUSPlayer(name[0], 'S', &board, type[0]);
-    players[1] = new SUSPlayer(name[1], 'U', &board, type[1]);
+    players[0]->set_board_ptr(board);
+    players[1]->set_board_ptr(board);
 
-    // Run the game
-    GameManager<char> game(&board, players, &ui);
-    game.run();
+    Player<char>* currPlayer = players[0];
 
-    // Print final scores and clean up memory
-    cout << "Final scores:\n";
-    for (int i = 0; i < 2; ++i) {
-        cout << players[i]->get_name() << " (" << players[i]->get_symbol() << "): "
-            << board.get_score_for(players[i]->get_symbol()) << "\n";
-        delete players[i];
+    while (!board->game_is_over(currPlayer)) {
+        cout << YELLOW << "=== " << BOLD << "SUS Game" << RESET << YELLOW << " ===\n" << RESET;
+        ui->display_colored_board(*board);
+
+        Move<char>* move = ui->get_move(currPlayer);
+        while (!board->update_board(move)) {
+            move = ui->get_move(currPlayer);
+        }
+        currPlayer = (currPlayer == players[0]) ? players[1] : players[0];
     }
+
+1    ui->display_colored_board(*board);
+
+    cout << GREEN_BG << BOLD << "       GAME OVER!       " << RESET << "\n";
+
+    int s1 = board->get_score(0);
+    int s2 = board->get_score(1);
+
+    if (s1 > s2) cout << YELLOW << "Winner: " << RED << players[0]->get_name() << RESET << "\n";
+    else if (s2 > s1) cout << YELLOW << "Winner: " << BLUE << players[1]->get_name() << RESET << "\n";
+    else cout << YELLOW << "It's a Draw!" << RESET << "\n";
+
+    delete board; delete ui; delete players[0]; delete players[1]; delete[] players;
+
+    cout << "\nPress Enter to exit...";
+    cin.ignore(); cin.get();
 }

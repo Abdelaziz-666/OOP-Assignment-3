@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CMakeRunConfigurationManager" shouldGenerate="true" shouldDeleteObsolete="true">
+    <generated>
+      <config projectName="OOP_Assignment_3" targetName="OOP_Assignment_3" />
+    </generated>
+  </component>
+  <component name="CMakeSettings">
+    <configurations>
+      <configuration PROFILE_NAME="Debug" CONFIG_NAME="Debug" ENABLED="true" />
+    </configurations>
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="2c22dece-33bb-4b93-ab99-aaf56606aafd" name="Default Changelist" comment="">
+      <change afterPath="$PROJECT_DIR$/CMakeLists.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/BoardGame_Classes.h" beforeDir="false" afterPath="$PROJECT_DIR$/BoardGame_Classes.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Menu.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Menu.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/MisereTicTacToe.cpp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/MisereTicTacToe.h" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Numerical_TTT.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/Numerical_TTT.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Numerical_TTT.h" beforeDir="false" afterPath="$PROJECT_DIR$/Numerical_TTT.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ObstaclesTTT.cpp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/ObstaclesTTT.h" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/SUS_Game.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/SUS_Game.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/SUS_Game.h" beforeDir="false" afterPath="$PROJECT_DIR$/SUS_Game.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/TTT_4X4.cpp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/TTT_4X4.h" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/WordTTT.cpp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/WordTTT.h" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/XO_Classes.cpp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/XO_Classes.h" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/dic.txt" beforeDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="ClangdSettings">
+    <option name="formatViaClangd" value="false" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="CMakeLists.txt" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="ProjectId" id="35tldu85GY5b61f8THGE2KuERuX" />
+  <component name="ProjectLevelVcsManager" settingsEditedManually="true" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">
+    <property name="RunOnceActivity.OpenProjectViewOnStart" value="true" />
+    <property name="RunOnceActivity.ShowReadmeOnStart" value="true" />
+    <property name="WebServerToolWindowFactoryState" value="false" />
+    <property name="cf.first.check.clang-format" value="false" />
+    <property name="last_opened_file_path" value="$PROJECT_DIR$" />
+    <property name="node.js.detected.package.eslint" value="true" />
+    <property name="node.js.detected.package.tslint" value="true" />
+    <property name="node.js.path.for.package.eslint" value="project" />
+    <property name="node.js.path.for.package.tslint" value="project" />
+    <property name="node.js.selected.package.eslint" value="(autodetect)" />
+    <property name="node.js.selected.package.tslint" value="(autodetect)" />
+  </component>
+  <component name="RunManager">
+    <configuration name="OOP_Assignment_3" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" PASS_PARENT_ENVS_2="true" RUN_TARGET_PROJECT_NAME="OOP_Assignment_3" RUN_TARGET_NAME="OOP_Assignment_3" EXPLICIT_BUILD_TARGET_NAME="all">
+      <method v="2">
+        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+      </method>
+    </configuration>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="2c22dece-33bb-4b93-ab99-aaf56606aafd" name="Default Changelist" comment="" />
+      <created>1763937339651</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1763937339651</updated>
+      <workItem from="1763937341510" duration="732000" />
+      <workItem from="1763939011110" duration="99000" />
+      <workItem from="1763939145441" duration="179000" />
+      <workItem from="1763939329566" duration="1513000" />
+      <workItem from="1763941001078" duration="1251000" />
+      <workItem from="1764533431574" duration="211000" />
+      <workItem from="1764701050425" duration="1617000" />
+      <workItem from="1764702851800" duration="1834000" />
+      <workItem from="1764710346780" duration="1691000" />
+      <workItem from="1764712736247" duration="1617000" />
+      <workItem from="1764714549972" duration="1510000" />
+      <workItem from="1764716750556" duration="61000" />
+      <workItem from="1764716893177" duration="13000" />
+      <workItem from="1764716959513" duration="10000" />
+      <workItem from="1764717577537" duration="6000" />
+      <workItem from="1764717613899" duration="750000" />
+      <workItem from="1764718402477" duration="145000" />
+      <workItem from="1764718660452" duration="398000" />
+      <workItem from="1764719233044" duration="17000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+    <option name="oldMeFiltersMigrated" value="true" />
+  </component>
+</project>
