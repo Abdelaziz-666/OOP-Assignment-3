@@ -1,8 +1,12 @@
 #include "TTT_5x5.h"
 #include <iostream>
+#include <climits>
 using namespace std;
 
-// ======================= BOARD ==========================
+// ========================================================
+//                         BOARD
+// ========================================================
+
 TTT5x5_Board::TTT5x5_Board() : Board<char>(5, 5) {
     for (auto& row : board)
         for (auto& cell : row)
@@ -84,7 +88,88 @@ bool TTT5x5_Board::game_is_over(Player<char>* p) {
 }
 
 
-// ======================= UI ==========================
+
+// ========================================================
+//                 AI Helper Functions
+// ========================================================
+
+int evaluate_board(vector<vector<char>>& b, char me) {
+    char opp = (me == 'X' ? 'O' : 'X');
+
+    auto score = [&](char s) {
+        int cnt = 0;
+
+        // Horizontal
+        for (int i = 0; i < 5; i++)
+            for (int j = 0; j <= 2; j++)
+                if (b[i][j] == s && b[i][j + 1] == s && b[i][j + 2] == s)
+                    cnt++;
+
+        // Vertical
+        for (int j = 0; j < 5; j++)
+            for (int i = 0; i <= 2; i++)
+                if (b[i][j] == s && b[i + 1][j] == s && b[i + 2][j] == s)
+                    cnt++;
+
+        // \ diagonal
+        for (int i = 0; i <= 2; i++)
+            for (int j = 0; j <= 2; j++)
+                if (b[i][j] == s && b[i + 1][j + 1] == s && b[i + 2][j + 2] == s)
+                    cnt++;
+
+        // / diagonal
+        for (int i = 0; i <= 2; i++)
+            for (int j = 2; j < 5; j++)
+                if (b[i][j] == s && b[i + 1][j - 1] == s && b[i + 2][j - 2] == s)
+                    cnt++;
+
+        return cnt;
+        };
+
+    int mySeq = score(me);
+    int opSeq = score(opp);
+
+    return mySeq * 10 - opSeq * 10;
+}
+
+
+
+int minimax(vector<vector<char>>& b, int depth, bool maximizing, char me) {
+    if (depth == 0)
+        return evaluate_board(b, me);
+
+    char opp = (me == 'X' ? 'O' : 'X');
+    char cur = maximizing ? me : opp;
+
+    int best = maximizing ? INT_MIN : INT_MAX;
+
+    for (int i = 0; i < 5; i++) {
+        for (int j = 0; j < 5; j++) {
+
+            if (b[i][j] == ' ') {
+
+                b[i][j] = cur;
+
+                int val = minimax(b, depth - 1, !maximizing, me);
+
+                b[i][j] = ' ';
+
+                if (maximizing)
+                    best = max(best, val);
+                else
+                    best = min(best, val);
+            }
+        }
+    }
+
+    return best;
+}
+
+
+
+// ========================================================
+//                          UI
+// ========================================================
 
 TTT5x5_UI::TTT5x5_UI() : UI(3) {
     srand(time(NULL));
@@ -97,30 +182,45 @@ Player<char>* TTT5x5_UI::create_player(string& name, char symbol, PlayerType typ
 Move<char>* TTT5x5_UI::get_move(Player<char>* p) {
     int x, y;
 
-    // COMPUTER MOVE
+    // ====================================================
+    //                 SMART COMPUTER MOVE
+    // ====================================================
     if (p->get_type() == PlayerType::COMPUTER) {
 
         auto b = p->get_board_ptr()->get_board_matrix();
-        vector<pair<int, int>> empty;
 
-        for (int i = 0; i < 5; i++)
-            for (int j = 0; j < 5; j++)
-                if (b[i][j] == ' ')
-                    empty.push_back({ i,j });
+        int bestScore = INT_MIN;
+        int bestX = -1, bestY = -1;
 
-        if (empty.empty()) return nullptr;
+        for (int i = 0; i < 5; i++) {
+            for (int j = 0; j < 5; j++) {
 
-        int r = rand() % empty.size();
-        x = empty[r].first;
-        y = empty[r].second;
+                if (b[i][j] == ' ') {
 
-        cout << p->get_name() << " (Computer) chooses: "
-            << x << " " << y << endl;
+                    b[i][j] = p->get_symbol();
 
-        return new Move<char>(x, y, p->get_symbol());
+                    int sc = minimax(b, 4, false, p->get_symbol());
+
+                    b[i][j] = ' ';
+
+                    if (sc > bestScore) {
+                        bestScore = sc;
+                        bestX = i;
+                        bestY = j;
+                    }
+                }
+            }
+        }
+
+        cout << p->get_name() << " (Smart AI) chooses: "
+            << bestX << " " << bestY << endl;
+
+        return new Move<char>(bestX, bestY, p->get_symbol());
     }
 
-    // HUMAN MOVE
+    // ====================================================
+    //                      HUMAN
+    // ====================================================
     cout << p->get_name() << " (" << p->get_symbol()
         << ") enter row and column: ";
     cin >> x >> y;
@@ -129,7 +229,11 @@ Move<char>* TTT5x5_UI::get_move(Player<char>* p) {
 }
 
 
-// ======================= Runner ==========================
+
+// ========================================================
+//                        Runner
+// ========================================================
+
 void playTTT5x5() {
     TTT5x5_Board* board = new TTT5x5_Board();
     TTT5x5_UI* ui = new TTT5x5_UI();

@@ -1,4 +1,4 @@
-#include "WordTTT.h"
+﻿#include "WordTTT.h"
 #include <iostream>
 #include <ctime>
 
@@ -80,29 +80,99 @@ Move<char>* WordUI::get_move(Player<char>* player) {
     int x, y;
     char c;
 
+    auto boardPtr = static_cast<WordBoard*>(player->get_board_ptr());
+    auto b = boardPtr->get_board_matrix();
+
     if (player->get_type() == PlayerType::HUMAN) {
         cout << player->get_name() << "'s turn.\n";
         cout << "Enter row(0-2), col(0-2), letter(A-Z): ";
         cin >> x >> y >> c;
         c = toupper(c); // convert to uppercase
-    }
-    else { // COMPUTER move
-        auto board_matrix = player->get_board_ptr()->get_board_matrix();
-        vector<pair<int, int>> empty_cells;
-        for (int i = 0; i < 3; i++)
-            for (int j = 0; j < 3; j++)
-                if (board_matrix[i][j] == '-') empty_cells.push_back({ i,j });
-        if (empty_cells.empty()) return nullptr;
-        int idx = rand() % empty_cells.size();
-        x = empty_cells[idx].first;
-        y = empty_cells[idx].second;
-        c = 'A' + (rand() % 26); // random letter
-        cout << player->get_name() << " (Computer) chooses: " << c
-            << " at (" << x << "," << y << ")\n";
+        return new Move<char>(x, y, c);
     }
 
-    return new Move<char>(x, y, c);
+    // ====================================================
+    //                  SMART AI MOVE
+    // ====================================================
+    int bestScore = -1;
+    int bestX = -1, bestY = -1;
+    char bestC = 'A';
+    char me = player->get_symbol();
+    char opp = (me == '1' ? '2' : '1'); 
+
+    auto evaluate = [&](vector<vector<char>>& mat, char symbol) {
+        int score = 0;
+
+        for (int i = 0; i < 3; i++) {
+            int s = 0, o = 0, e = 0;
+            for (int j = 0; j < 3; j++) {
+                if (mat[i][j] == symbol) s++;
+                else if (mat[i][j] == opp) o++;
+                else e++;
+            }
+            if (s == 2 && e == 1) score += 10; 
+            if (o == 2 && e == 1) score += 5;  
+        }
+
+        
+        for (int j = 0; j < 3; j++) {
+            int s = 0, o = 0, e = 0;
+            for (int i = 0; i < 3; i++) {
+                if (mat[i][j] == symbol) s++;
+                else if (mat[i][j] == opp) o++;
+                else e++;
+            }
+            if (s == 2 && e == 1) score += 10;
+            if (o == 2 && e == 1) score += 5;
+        }
+
+        int s = 0, o = 0, e = 0;
+        for (int i = 0; i < 3; i++) {
+            if (mat[i][i] == symbol) s++;
+            else if (mat[i][i] == opp) o++;
+            else e++;
+        }
+        if (s == 2 && e == 1) score += 10;
+        if (o == 2 && e == 1) score += 5;
+
+        s = o = e = 0;
+        for (int i = 0; i < 3; i++) {
+            if (mat[i][2 - i] == symbol) s++;
+            else if (mat[i][2 - i] == opp) o++;
+            else e++;
+        }
+        if (s == 2 && e == 1) score += 10;
+        if (o == 2 && e == 1) score += 5;
+
+        return score;
+        };
+
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            if (b[i][j] == '-') {
+                for (char letter = 'A'; letter <= 'Z'; letter++) {
+                    b[i][j] = letter;
+                    int sc = evaluate(b, me);
+                    if (sc > bestScore) {
+                        bestScore = sc;
+                        bestX = i;
+                        bestY = j;
+                        bestC = letter;
+                    }
+                    b[i][j] = '-';
+                }
+            }
+        }
+    }
+
+    cout << player->get_name() << " (Smart AI) chooses: " << bestC
+        << " at (" << bestX << "," << bestY << ")\n";
+
+    return new Move<char>(bestX, bestY, bestC);
 }
+
+
+
 
 // ====== UI: create player ======
 // Create a Player object with given name, symbol, and type
