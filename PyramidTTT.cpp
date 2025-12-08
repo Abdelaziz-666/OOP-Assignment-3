@@ -298,7 +298,7 @@ Move<char>* PyramidTTT_UI::get_move(Player<char>* player) {
     }
     else {
         // AI Logic: Find the best move
-        cout << YELLOW << "\nAI is thinking...\n" << RESET;
+        cout << YELLOW << "\nComputer is thinking...\n" << RESET;
 
         char ai = player->get_symbol();
         char human = (ai == 'X') ? 'O' : 'X';
@@ -430,10 +430,11 @@ void PyramidTTT_UI::display_board_matrix(const vector<vector<char>>& matrix) con
  * and starts the GameManager loop. Handles memory cleanup after the game ends.
  */
 void playPyramidTTT() {
-    auto* ui = new PyramidTTT_UI();
-    auto* board = new PyramidTTT_Board();
+    UI<char>* ui = new PyramidTTT_UI();
+    Board<char>* board = new PyramidTTT_Board();
 
     Player<char>* players[2];
+    cout << MAGENTA << "--- Game Setup ---" << RESET << endl;
 
     for (int i = 0; i < 2; i++) {
         string name;
