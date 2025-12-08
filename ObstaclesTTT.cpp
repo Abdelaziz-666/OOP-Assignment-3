@@ -1,15 +1,49 @@
-// ObstaclesTTT.cpp
+/**
+ * @file ObstaclesTTT.cpp
+ * @brief Implementation of the Obstacles Tic-Tac-Toe game.
+ *
+ * This variant is played on a 6x6 grid. The winning condition is getting
+ * 4 consecutive symbols. The unique twist is that every few moves,
+ * the computer randomly places "obstacles" on the board to block players.
+ */
+
+ /**
+  * @mainpage Obstacles Tic-Tac-Toe Documentation
+  *
+  * @section intro_sec Introduction
+  * Obstacles Tic-Tac-Toe is a dynamic variant of the classic game.
+  *
+  * @section rules_sec Rules
+  * - **Grid**: 6x6.
+  * - **Winning Condition**: 4 symbols in a row (Horizontal, Vertical, or Diagonal).
+  * - **Obstacles**: Every **2 moves**, the game randomly places **2 obstacles** ('#')
+  * on empty cells. These cells cannot be used by players.
+  * - **AI**: The computer player makes random legal moves.
+  */
+
 #include "ObstaclesTTT.h"
 #include <cstdlib>
 #include <ctime>
+#include <limits> // Added for numeric_limits
+
+using namespace std;
 
 // ==================== Symbols ====================
-// Empty cells and obstacles
+
+/** @brief Symbol representing an empty cell. */
 const char ObstaclesTTT_Board::empty_symbol = '.';
+
+/** @brief Symbol representing an obstacle (blocked cell). */
 const char ObstaclesTTT_Board::obstacle_symbol = '#';
 
 // ==================== ObstaclesTTT_Board ====================
-// Custom 6x6 Tic-Tac-Toe board with obstacles
+
+/**
+ * @brief Constructs the 6x6 Obstacles Board.
+ *
+ * Initializes the grid with dots (empty symbols) and seeds the
+ * random number generator for obstacle placement.
+ */
 ObstaclesTTT_Board::ObstaclesTTT_Board() : Board<char>(6, 6) {
     // Initialize all cells as empty
     for (int i = 0; i < rows; ++i)
@@ -20,12 +54,20 @@ ObstaclesTTT_Board::ObstaclesTTT_Board() : Board<char>(6, 6) {
     srand(static_cast<unsigned int>(time(nullptr)));
 }
 
-// Check if given coordinates are within the board
+/**
+ * @brief Checks if coordinates are valid.
+ * @param x Row index.
+ * @param y Column index.
+ * @return true If (x,y) is within the 6x6 grid.
+ */
 bool ObstaclesTTT_Board::in_bounds(int x, int y) const {
     return x >= 0 && x < rows && y >= 0 && y < columns;
 }
 
-// Check if there is at least one empty cell on the board
+/**
+ * @brief Checks if the board has any space left.
+ * @return true If there is at least one '.' cell.
+ */
 bool ObstaclesTTT_Board::has_empty_cell() const {
     for (int i = 0; i < rows; ++i)
         for (int j = 0; j < columns; ++j)
@@ -33,7 +75,17 @@ bool ObstaclesTTT_Board::has_empty_cell() const {
     return false;
 }
 
-// Place a move on the board
+/**
+ * @brief Updates the board with a player's move and potentially adds obstacles.
+ *
+ * 1. Validates the move (bounds and vacancy).
+ * 2. Places the player's symbol.
+ * 3. **Game Rule**: If the total number of moves is even, it calls `add_obstacles(2)`
+ * to place random blocks on the board.
+ *
+ * @param move Pointer to the move object.
+ * @return true If the move was successful.
+ */
 bool ObstaclesTTT_Board::update_board(Move<char>* move) {
     int x = move->get_x();
     int y = move->get_y();
@@ -55,7 +107,15 @@ bool ObstaclesTTT_Board::update_board(Move<char>* move) {
     return true;
 }
 
-// Add a certain number of obstacles randomly
+/**
+ * @brief Randomly places obstacles on the board.
+ *
+ * Attempts to place `count` obstacles at random empty positions.
+ * If random placement fails repeatedly (due to a crowded board),
+ * it switches to a linear search to ensure obstacles are placed if possible.
+ *
+ * @param count Number of obstacles to add.
+ */
 void ObstaclesTTT_Board::add_obstacles(int count) {
     if (count <= 0) return;
 
@@ -93,7 +153,17 @@ void ObstaclesTTT_Board::add_obstacles(int count) {
     }
 }
 
-// Check if player has 4 in a row (horizontal, vertical, or diagonal)
+/**
+ * @brief Checks for a win condition (4 in a row).
+ *
+ * Scans the board for 4 consecutive identical symbols in:
+ * - Horizontal rows.
+ * - Vertical columns.
+ * - Diagonals (Main and Anti).
+ *
+ * @param player The player to check.
+ * @return true If the player has 4 connected symbols.
+ */
 bool ObstaclesTTT_Board::is_win(Player<char>* player) {
     char s = player->get_symbol();
 
@@ -124,12 +194,18 @@ bool ObstaclesTTT_Board::is_win(Player<char>* player) {
     return false;
 }
 
-// Not used in this game
+/**
+ * @brief Checks if the player loses.
+ * @return Always false (Win-based logic).
+ */
 bool ObstaclesTTT_Board::is_lose(Player<char>* player) {
     return false;
 }
 
-// Check if the board is full (including obstacles) and no winner
+/**
+ * @brief Checks for a draw.
+ * @return true If no empty cells (dots) remain on the board.
+ */
 bool ObstaclesTTT_Board::is_draw(Player<char>* player) {
     for (int i = 0; i < rows; ++i)
         for (int j = 0; j < columns; ++j)
@@ -137,16 +213,30 @@ bool ObstaclesTTT_Board::is_draw(Player<char>* player) {
     return true;
 }
 
-// Game over if win or draw
+/**
+ * @brief Checks if the game is over.
+ * @return true if Win or Draw.
+ */
 bool ObstaclesTTT_Board::game_is_over(Player<char>* player) {
     return is_win(player) || is_draw(player);
 }
 
 // ==================== ObstaclesTTT_UI ====================
-// Handles player input and AI for Obstacles Tic-Tac-Toe
+
+/**
+ * @brief Constructs the UI with the game title.
+ */
 ObstaclesTTT_UI::ObstaclesTTT_UI() : UI<char>("Welcome to Obstacles Tic-Tac-Toe (6x6)", 3) {}
 
-// Get next move: human input or computer random move
+/**
+ * @brief Gets the next move.
+ *
+ * - **Human**: Prompts for coordinates (0-5), validates input format, bounds, and cell availability.
+ * - **Computer**: Uses a **Random Strategy**. It collects all empty cells and picks one at random.
+ *
+ * @param player The current player.
+ * @return Move<char>* The chosen move.
+ */
 Move<char>* ObstaclesTTT_UI::get_move(Player<char>* player) {
     int x = -1, y = -1;
 
@@ -194,13 +284,20 @@ Move<char>* ObstaclesTTT_UI::get_move(Player<char>* player) {
     }
 }
 
-// Create a new player (human or computer)
+/**
+ * @brief Creates a new player.
+ */
 Player<char>* ObstaclesTTT_UI::create_player(string& name, char symbol, PlayerType type) {
     return new Player<char>(name, symbol, type);
 }
 
 // ==================== playObstaclesTTT ====================
-// Setup and run the game
+
+/**
+ * @brief Main function to run the Obstacles Tic-Tac-Toe game.
+ *
+ * Initializes the board, players, and UI, then runs the game manager.
+ */
 void playObstaclesTTT() {
     ObstaclesTTT_UI* ui = new ObstaclesTTT_UI();
     ObstaclesTTT_Board* board = new ObstaclesTTT_Board();

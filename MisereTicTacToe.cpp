@@ -92,7 +92,7 @@ Move<char>* MisereUI::get_move(Player<char>* player) {
         // Human Input logic
         cout << "\n" << player->get_name() << " (" << player->get_symbol() << "), enter your move (row col): ";
         cin >> x >> y;
-        
+
         // Input validation (basic check to ensure integers were entered)
         while (cin.fail()) {
             cin.clear(); // clear error flags
@@ -100,14 +100,14 @@ Move<char>* MisereUI::get_move(Player<char>* player) {
             cout << "Invalid input. Please enter numbers for row and col: ";
             cin >> x >> y;
         }
-    } 
+    }
     else {
         // Computer (Random) Logic
         // We generate random coordinates. The GameManager loop will handle validation
         // if we pick an occupied spot, update_board returns false, and we get called again).
-        
-        x = rand() % 3; 
-        y = rand() % 3; 
+
+        x = rand() % 3;
+        y = rand() % 3;
     }
 
     return new Move<char>(x, y, player->get_symbol());
