@@ -2,6 +2,7 @@
 #include "ObstaclesTTT.h"
 #include <cstdlib>
 #include <ctime>
+#include <limits>
 
 // ==================== Symbols ====================
 // Empty cells and obstacles
