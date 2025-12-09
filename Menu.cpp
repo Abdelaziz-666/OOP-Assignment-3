@@ -5,6 +5,9 @@
 #include "WordTTT.h"
 #include "SUS_Game.h"
 #include "MisereTicTacToe.h"
+#include "Diamond_TicTacToe.h"
+#include "Ultimate_TTT.h"
+
 #include "PyramidTTT.h"
 #include "InfinityTTT.h"
 #include "FourInARow.h"
@@ -22,11 +25,13 @@ int main() {
         cout << "3. 5X5 Tic-Tac-Toe\n";
         cout << "4. Word Tic-Tac-Toe\n";
         cout << "5. Misere Tic-Tac-Toe\n";
+        cout << "6. Diamond Tic-Tac-Toe\n";
         cout <<"7. 4X4 Tic-Tac-Toe\n";
         cout << "8. Pyramid Tic-Tac-Toe\n";
         cout << "9. Numerical Tic-Tac-Toe\n";
         cout << "10. Obstacles Tic-Tac-Toe \n";
         cout << "11. Infinity Tic-Tac-Toe\n";
+        cout << "12. Ultimate Tic-Tac-Toe\n";
         cout << "13. Memory Tic-Tac-Toe\n";
         cout << "0. Exit\n";
         cout << "Enter your choice: ";
@@ -48,6 +53,9 @@ int main() {
         case 5:
             run_misere_game();
             break;
+        case 6:
+            playDiamondTTT();
+            break;
         case 7: 
             playTTT4x4();
             break;
@@ -59,6 +67,9 @@ int main() {
             break;
         case 10:
             playObstaclesTTT();
+            break;
+        case 12:
+            playUltimateTTT();
             break;
         case 11:
             playInfinityTTT();
