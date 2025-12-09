@@ -151,7 +151,7 @@ int Diamond_Player::evaluate_board(Diamond_Board* board, char ai_symbol, char hu
         if(hu_3[i]) score -= 15;
     }
     
-    // Slight bonus for center control
+    // bonus for center control
     auto matrix = board->get_board_matrix();
     if(matrix[2][2] == ai_symbol) score += 5;
 
@@ -262,7 +262,7 @@ Player<char>* Diamond_UI::create_player(string& name, char symbol, PlayerType ty
 }
 
 Move<char>* Diamond_UI::get_move(Player<char>* player) {
-    // 1. Handle Smart AI
+    // 1. smart AI
     if (player->get_type() == PlayerType::COMPUTER) {
         Diamond_Player* ai_player = dynamic_cast<Diamond_Player*>(player);
         if (ai_player) {
@@ -270,7 +270,7 @@ Move<char>* Diamond_UI::get_move(Player<char>* player) {
             return ai_player->get_optimal_move(player->get_board_ptr());
         }
         
-        // Fallback Logic: Pick first empty cell if AI cast fails
+        // pick first empty cell if AI cast fails
         auto matrix = player->get_board_ptr()->get_board_matrix();
         for(int i=0; i<5; i++) {
             for(int j=0; j<5; j++) {
@@ -282,7 +282,7 @@ Move<char>* Diamond_UI::get_move(Player<char>* player) {
         return new Move<char>(-1, -1, player->get_symbol());
     } 
     
-    // 2. Handle Human Input
+    // 2. human Input
     int x, y;
     while (true) {
         cout << player->get_name() << " (" << player->get_symbol() << "), enter row and col (0-4): ";
