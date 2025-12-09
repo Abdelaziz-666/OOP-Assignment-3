@@ -1,14 +1,28 @@
-﻿#include "FourInARow.h"
+﻿/**
+ * @file FourInARow.cpp
+ * @brief Implementation of the Four-in-a-Row (Connect 4) game logic and AI.
+ *
+ * This file contains the core mechanics for Four-in-a-Row, including:
+ * - Board representation with gravity logic
+ * - Win/draw detection
+ * - UI display with colored pieces
+ * - AI using Minimax with alpha-beta pruning
+ * - Main game loop for Human vs Human, Human vs AI, or AI vs AI
+ */
+
+#include "FourInARow.h"
 #include <iostream>
-#include <algorithm> 
-#include <cmath>     
+#include <algorithm> // for max, min
+#include <climits>   // for INT_MIN, INT_MAX
 
 using namespace std;
 
 
-// ==========================================
-// Implementation of FourInARow_Board
-// ==========================================
+/**
+ * @brief Constructs a 6x7 Four-in-a-Row board.
+ *
+ * Initializes the board with empty spaces (' ') and sets up move counter.
+ */
 
 FourInARow_Board::FourInARow_Board() : Board<char>(6, 7) {
     for (int i = 0; i < rows; i++) {
@@ -17,20 +31,42 @@ FourInARow_Board::FourInARow_Board() : Board<char>(6, 7) {
         }
     }
 }
+/**
+ * @brief Destroys the FourInARow_Board object.
+ *
+ * Currently no dynamic memory is used inside the board.
+ */
 
 FourInARow_Board::~FourInARow_Board() {}
+/**
+ * @brief Returns the lowest available row in a given column.
+ *
+ * Implements gravity logic: pieces fall to the lowest empty cell.
+ *
+ * @param col Column index (0-6)
+ * @return Row index where the piece can be placed, or -1 if column is full.
+ */
 
 int FourInARow_Board::get_available_row(int col) const {
+    if (col < 0 || col >= columns) return -1;
+    // Iterate from bottom (row 5) to top (row 0)
     for (int i = rows - 1; i >= 0; --i) {
         if (board[i][col] == ' ') return i;
     }
     return -1;
 }
+/**
+ * @brief Places a move in the board according to gravity rules.
+ *
+ * @param move Pointer to Move object containing column and symbol.
+ * @return true  If the move is successfully placed.
+ * @return false If the column is full or invalid.
+ */
 
 bool FourInARow_Board::update_board(Move<char>* move) {
     int col = move->get_y();
-    if (col < 0 || col >= columns) return false;
-    int row = get_available_row(col);
+    int row = get_available_row(col); // Gravity Logic
+
     if (row != -1) {
         board[row][col] = move->get_symbol();
         n_moves++;
@@ -38,6 +74,16 @@ bool FourInARow_Board::update_board(Move<char>* move) {
     }
     return false;
 }
+/**
+ * @brief Checks if the given player has four in a row.
+ *
+ * Checks horizontal, vertical, and diagonal sequences of 4 symbols.
+ * Stores winning cells for UI highlighting.
+ *
+ * @param player Pointer to the player to check.
+ * @return true  If the player has won.
+ * @return false Otherwise.
+ */
 
 bool FourInARow_Board::is_win(Player<char>* player) {
     char s = player->get_symbol();
@@ -81,66 +127,117 @@ bool FourInARow_Board::is_win(Player<char>* player) {
     }
     return false;
 }
+/**
+ * @brief Losing is not separately defined in Four-in-a-Row.
+ *
+ * @param player Pointer to the player.
+ * @return Always returns false.
+ */
 
 bool FourInARow_Board::is_lose(Player<char>* player) { return false; }
+/**
+ * @brief Checks if the board is full and no player has won.
+ *
+ * @param player Pointer to the current player.
+ * @return true  If draw condition is met.
+ * @return false Otherwise.
+ */
+
+
 bool FourInARow_Board::is_draw(Player<char>* player) { return (n_moves == rows * columns) && !is_win(player); }
+/**
+ * @brief Determines if the game has ended (win or draw).
+ *
+ * @param player Pointer to the current player.
+ * @return true  If game is over.
+ * @return false Otherwise.
+ */
+
 bool FourInARow_Board::game_is_over(Player<char>* player) { return is_win(player) || is_draw(player); }
 
 // ==========================================
 // Implementation of FourInARow_UI
 // ==========================================
+/**
+ * @brief Constructs the UI for Four-in-a-Row.
+ *
+ * Initializes base UI parameters.
+ */
 
-FourInARow_UI::FourInARow_UI() : UI<char>("", 0) {}
+FourInARow_UI::FourInARow_UI() : UI<char>(0) {}
+/**
+ * @brief Creates a Player object for Four-in-a-Row.
+ *
+ * @param name Player's name.
+ * @param symbol Character symbol for the player ('X' or 'O').
+ * @param type PlayerType (HUMAN or COMPUTER).
+ * @return Pointer to the created Player object.
+ */
 
 Player<char>* FourInARow_UI::create_player(string& name, char symbol, PlayerType type) {
     return new Player<char>(name, symbol, type);
 }
+/**
+ * @brief Displays the board without any highlighted winning cells.
+ *
+ * @param matrix Board matrix to display.
+ */
 
-void FourInARow_UI::display_colored_board(FourInARow_Board& b) {
-    vector<vector<char>> matrix = b.get_board_matrix();
+void FourInARow_UI::display_board_matrix(const vector<vector<char>>& matrix) const {
+    vector<pair<int, int>> empty_winning;
+    display_colored_board(matrix, empty_winning);
+}
+/**
+ * @brief Displays the board with colors and highlights winning cells.
+ *
+ * Highlights:
+ * - Winning line cells in green
+ * - Player X in red, Player O in blue
+ * - Empty cells left blank
+ *
+ * @param matrix Board matrix to display
+ * @param winning_cells Vector of coordinates representing winning cells
+ */
 
-    // Header
-    cout << "\n    ";
-    for (int j = 0; j < 7; ++j) cout << YELLOW << "  " << j << " " << RESET;
-    cout << "\n   " << BLUE << "╔═══════════════════════════╗" << RESET << "\n";
+void FourInARow_UI::display_colored_board(const vector<vector<char>>& matrix, const vector<pair<int, int>>& winning_cells) const {
+    cout << "\n     ";
+    for (int j = 0; j < 7; ++j) cout << " " << j << "  ";
+    cout << "\n";
+    cout << "   " << string(29, '-') << "\n";
 
     for (int i = 0; i < 6; ++i) {
-        cout << YELLOW << " " << i << " " << RESET << BLUE << "║" << RESET;
+        cout << " " << i << " |";
         for (int j = 0; j < 7; ++j) {
             char cell = matrix[i][j];
-
             bool isWinningCell = false;
-            for (auto p : b.winning_cells) {
+            for (auto p : winning_cells) {
                 if (p.first == i && p.second == j) {
-                    isWinningCell = true;
-                    break;
+                    isWinningCell = true; break;
                 }
             }
-
             cout << " ";
-
-            if (isWinningCell) {
-                cout << GREEN_BG << BOLD << cell << RESET;
-            }
-            else if (cell == 'X') {
-                cout << RED << BOLD << cell << RESET;
-            }
-            else if (cell == 'O') {
-                cout << BLUE << BOLD << cell << RESET;
-            }
-            else {
-                cout << ".";
-            }
-            cout << " ";
-
-            if (j < 6) cout << "|";
+            if (isWinningCell) cout << GREEN_BG << BOLD << cell << RESET;
+            else if (cell == 'X') cout << RED << BOLD << cell << RESET;
+            else if (cell == 'O') cout << BLUE << BOLD << cell << RESET;
+            else cout << " ";
+            cout << " |";
         }
-        cout << BLUE << "║" << RESET << "\n";
-        if (i < 5) cout << "   " << BLUE << "║" << RESET << "---+---+---+---+---+---+---" << BLUE << "║" << RESET << "\n";
+        cout << "\n   " << string(29, '-') << "\n";
     }
-    cout << "   " << BLUE << "╚═══════════════════════════╝" << RESET << "\n";
     cout << endl;
 }
+/**
+ * @brief Gets the next move from a human or AI player.
+ *
+ * Human:
+ *   - Prompts for column input.
+ *
+ * AI:
+ *   - Chooses the best column using Minimax with alpha-beta pruning.
+ *
+ * @param player Pointer to the player making the move.
+ * @return Pointer to a newly allocated Move object.
+ */
 
 Move<char>* FourInARow_UI::get_move(Player<char>* player) {
     int col;
@@ -161,7 +258,7 @@ Move<char>* FourInARow_UI::get_move(Player<char>* player) {
         }
     }
     else {
-        // AI Logic
+        // AI Logic with Alpha-Beta Pruning
         cout << YELLOW << player->get_name() << " is thinking..." << RESET << "\n";
 
         char cpuSymbol = player->get_symbol();
@@ -169,20 +266,21 @@ Move<char>* FourInARow_UI::get_move(Player<char>* player) {
 
         int bestScore = -100000000;
         int bestCol = -1;
+
         vector<int> validCols;
         for (int c = 0; c < 7; ++c) if (board->get_available_row(c) != -1) validCols.push_back(c);
 
-        if (board->get_board_matrix()[5][3] == ' ') {
-            bool isEmpty = true;
-            for (auto row : board->get_board_matrix()) for (auto cell : row) if (cell != ' ') isEmpty = false;
-            if (isEmpty) return new Move<char>(0, 3, cpuSymbol);
+        // Heuristic: Prefer center column first
+        if (board->get_board_matrix()[5][3] == ' ' && board->get_n_moves() == 0) {
+            return new Move<char>(0, 3, cpuSymbol);
         }
 
         for (int c : validCols) {
             FourInARow_Board tempBoard = *board;
             Move<char> tempMove(0, c, cpuSymbol);
             tempBoard.update_board(&tempMove);
-            // Alpha-Beta ranges
+
+            // Call Minimax with very large Alpha/Beta windows
             int score = minimax(tempBoard, 5, false, cpuSymbol, humanSymbol, -100000000, 100000000);
             if (score > bestScore) {
                 bestScore = score;
@@ -196,19 +294,45 @@ Move<char>* FourInARow_UI::get_move(Player<char>* player) {
 // ------------------------------------------------------------------
 // AI Helper Functions
 // ------------------------------------------------------------------
+/**
+ * @brief Evaluates the board heuristically for a given player symbol.
+ *
+ * Considers:
+ * - Center column preference
+ * - Number of sequences of length 2, 3, 4
+ *
+ * @param b Reference to the board
+ * @param symbol Symbol of the player
+ * @return Integer score representing board favorability for the player
+ */
 
 int FourInARow_UI::evaluate_board(FourInARow_Board& b, char symbol) {
     int score = 0;
     vector<vector<char>> matrix = b.get_board_matrix();
+
+    // Center Column Preference: Center pieces have more potential winning lines
     for (int r = 0; r < 6; ++r) if (matrix[r][3] == symbol) score += 4;
+
     score += count_sequences(matrix, symbol, 4) * 10000;
     score += count_sequences(matrix, symbol, 3) * 100;
     score += count_sequences(matrix, symbol, 2) * 10;
     return score;
 }
+/**
+ * @brief Counts sequences of a given length for a player symbol.
+ *
+ * Checks horizontal, vertical, and diagonal sequences.
+ *
+ * @param b Board matrix to evaluate
+ * @param symbol Player's symbol
+ * @param length Sequence length to count
+ * @return Number of sequences found
+ */
 
 int FourInARow_UI::count_sequences(const vector<vector<char>>& b, char symbol, int length) {
     int count = 0;
+    // Check all directions for sequences of 'length'
+    // ... (Horizontal, Vertical, Diagonals) ...
     // Horizontal
     for (int r = 0; r < 6; r++) {
         for (int c = 0; c < 7 - length + 1; c++) {
@@ -254,10 +378,26 @@ int FourInARow_UI::count_sequences(const vector<vector<char>>& b, char symbol, i
     }
     return count;
 }
+/**
+ * @brief Minimax algorithm with alpha-beta pruning for AI decision.
+ *
+ * Recursively evaluates moves to a specified depth.
+ *
+ * @param board Current board state
+ * @param depth Maximum depth of recursion
+ * @param isMaximizing True if maximizing player, false if minimizing
+ * @param cpuSymbol AI player symbol
+ * @param humanSymbol Opponent symbol
+ * @param alpha Alpha value for pruning
+ * @param beta Beta value for pruning
+ * @return Score of the board at this branch
+ */
 
 int FourInARow_UI::minimax(FourInARow_Board& board, int depth, bool isMaximizing, char cpuSymbol, char humanSymbol, int alpha, int beta) {
     Player<char> cpu("CPU", cpuSymbol, PlayerType::COMPUTER);
     Player<char> human("Human", humanSymbol, PlayerType::HUMAN);
+    cpu.set_board_ptr(&board);
+    human.set_board_ptr(&board);
 
     if (board.is_win(&cpu)) return 100000 + depth;
     if (board.is_win(&human)) return -100000 - depth;
@@ -270,10 +410,11 @@ int FourInARow_UI::minimax(FourInARow_Board& board, int depth, bool isMaximizing
                 FourInARow_Board tempBoard = board;
                 Move<char> move(0, c, cpuSymbol);
                 tempBoard.update_board(&move);
-                int eval = minimax(tempBoard, depth - 1, false, cpuSymbol, humanSymbol, alpha, beta);
 
+                int eval = minimax(tempBoard, depth - 1, false, cpuSymbol, humanSymbol, alpha, beta);
                 maxEval = max(maxEval, eval);
                 alpha = max(alpha, eval);
+                // Alpha-Beta Cutoff
                 if (beta <= alpha) break;
             }
         }
@@ -286,20 +427,24 @@ int FourInARow_UI::minimax(FourInARow_Board& board, int depth, bool isMaximizing
                 FourInARow_Board tempBoard = board;
                 Move<char> move(0, c, humanSymbol);
                 tempBoard.update_board(&move);
-                int eval = minimax(tempBoard, depth - 1, true, cpuSymbol, humanSymbol, alpha, beta);
 
+                int eval = minimax(tempBoard, depth - 1, true, cpuSymbol, humanSymbol, alpha, beta);
                 minEval = min(minEval, eval);
                 beta = min(beta, eval);
+                // Alpha-Beta Cutoff
                 if (beta <= alpha) break;
             }
         }
         return minEval;
     }
 }
+/**
+ * @brief Main game loop for Four-in-a-Row.
+ *
+ * Prompts the user to select Human vs Human, Human vs AI, or AI vs AI.
+ * Sets up players and board, runs the game loop, and cleans up memory.
+ */
 
-// ------------------------------------------------------------------
-// Main Game Function
-// ------------------------------------------------------------------
 void playFourInARow() {
     int choice;
     cout << YELLOW << "=== " << BOLD << "Four-in-a-Row (Connect 4)" << RESET << YELLOW << " ===\n" << RESET;
@@ -309,22 +454,19 @@ void playFourInARow() {
     cout << "Enter choice: ";
     cin >> choice;
 
-    Player<char>* players[2];
+    Player<char>** players = new Player<char>*[2];
     FourInARow_Board* board = new FourInARow_Board();
     FourInARow_UI* ui = new FourInARow_UI();
 
     if (choice == 3) {
-        // AI vs AI Setup
         players[0] = new Player<char>("Smart AI 1", 'X', PlayerType::COMPUTER);
         players[1] = new Player<char>("Smart AI 2", 'O', PlayerType::COMPUTER);
     }
     else {
-        // Setup Player 1 (Human)
         string name1;
         cout << "Enter Player 1 name: "; cin >> name1;
         players[0] = new Player<char>(name1, 'X', PlayerType::HUMAN);
 
-        // Setup Player 2 (Human or AI)
         if (choice == 2) {
             players[1] = new Player<char>("Smart Computer", 'O', PlayerType::COMPUTER);
         }
@@ -338,11 +480,11 @@ void playFourInARow() {
     players[0]->set_board_ptr(board);
     players[1]->set_board_ptr(board);
 
-    // Custom Game Loop
     Player<char>* currPlayer = players[0];
     while (true) {
+
         cout << YELLOW << "=== Four-in-a-Row ===" << RESET << endl;
-        ui->display_colored_board(*board);
+        ui->display_colored_board(board->get_board_matrix(), board->winning_cells);
 
         Move<char>* move = ui->get_move(currPlayer);
         while (!board->update_board(move)) {
@@ -351,12 +493,12 @@ void playFourInARow() {
 
         if (board->is_win(currPlayer)) {
             cout << GREEN_BG << BOLD << "    GAME OVER!    " << RESET << endl;
-            ui->display_colored_board(*board);
+            ui->display_colored_board(board->get_board_matrix(), board->winning_cells);
             cout << YELLOW << BOLD << currPlayer->get_name() << " Wins!" << RESET << endl;
             break;
         }
         if (board->is_draw(currPlayer)) {
-            ui->display_colored_board(*board);
+            ui->display_colored_board(board->get_board_matrix(), board->winning_cells);
             cout << YELLOW << "It's a Draw!" << RESET << endl;
             break;
         }
@@ -368,6 +510,7 @@ void playFourInARow() {
     delete ui;
     delete players[0];
     delete players[1];
+    delete[] players;
 
     cout << "\nPress Enter to return to menu...";
     cin.ignore(); cin.get();
