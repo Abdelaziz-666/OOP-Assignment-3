@@ -1,22 +1,4 @@
-﻿/**
- * @mainpage Pyramid Tic-Tac-Toe Documentation
- *
- * @section intro_sec Introduction
- * This is a console-based implementation of a Tic-Tac-Toe game played on a pyramid-shaped board.
- * It supports Human vs Human and Human vs Computer modes, using a Minimax algorithm for the AI.
- *
- * @section features_sec Features
- * - **Pyramid Board**: A unique 3-row board structure.
- * - **Smart AI**: Unbeatable AI using the Minimax algorithm.
- * - **Clean UI**: Colorful console interface using ANSI codes.
- *
- * @section structure_sec Code Structure
- * The project consists of the following main components:
- * - @ref PyramidTTT_Board : Manages the game logic and board state.
- * - @ref PyramidTTT_UI : Handles user input and visual output.
- * - @ref solve_game : The core recursive function for the AI logic.
- */
-
+﻿
 /**
  * @file PyramidTTT.cpp
  * @brief Implementation of the Pyramid Tic-Tac-Toe game logic and UI.

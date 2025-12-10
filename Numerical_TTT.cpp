@@ -1,26 +1,3 @@
-/**
- * @file Numerical_TTT.cpp
- * @brief Implementation of the Numerical Tic-Tac-Toe game.
- *
- * This file contains the logic for a variation of Tic-Tac-Toe where players
- * use numbers instead of X and O. Player 1 uses odd numbers (1, 3, 5, 7, 9)
- * and Player 2 uses even numbers (2, 4, 6, 8). The goal is to get a sum of 15.
- */
-
- /**
-  * @mainpage Numerical Tic-Tac-Toe Documentation
-  *
-  * @section intro_sec Introduction
-  * Numerical Tic-Tac-Toe is a mathematical variant of the classic game played on a 3x3 grid.
-  *
-  * @section rules_sec Rules
-  * - **Grid**: 3x3.
-  * - **Player 1**: Uses odd numbers {1, 3, 5, 7, 9}.
-  * - **Player 2**: Uses even numbers {2, 4, 6, 8}.
-  * - **Objective**: The first player to complete a line (horizontal, vertical, or diagonal)
-  * where the numbers add up to **exactly 15** wins.
-  * - **Draw**: If all 9 cells are filled and no line sums to 15, the game is a draw.
-  */
 
 #include "Numerical_TTT.h"
 #include <iostream>

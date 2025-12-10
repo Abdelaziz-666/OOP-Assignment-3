@@ -1,4 +1,44 @@
+/**
+ * @file main.cpp
+ * @brief Main Entry Point for the Gaming Hub
+ *
+ * @mainpage Gaming Hub - Ultimate Tic-Tac-Toe Collection
+ *
+ * @section intro_sec Introduction
+ * This program is a collection of various Tic-Tac-Toe variants and related games.
+ * The main menu allows the player to choose from multiple games, including:
+ * - SUS Game
+ * - Four In a Row
+ * - 5x5 Tic-Tac-Toe
+ * - Word Tic-Tac-Toe
+ * - Misere Tic-Tac-Toe
+ * - Diamond Tic-Tac-Toe
+ * - 4x4 Tic-Tac-Toe
+ * - Pyramid Tic-Tac-Toe
+ * - Numerical Tic-Tac-Toe
+ * - Obstacles Tic-Tac-Toe
+ * - Infinity Tic-Tac-Toe
+ * - Ultimate Tic-Tac-Toe
+ * - Memory Tic-Tac-Toe
+ *
+ * @section usage_sec How to Use
+ * 1. Compile the program.
+ * 2. Run the executable.
+ * 3. Select the desired game by entering its number.
+ * 4. Follow the on-screen instructions to play.
+ *
+ * @section notes_sec Notes
+ * - Enter `0` to exit the program.
+ * - Invalid selections prompt an error message and re-display the menu.
+ * - Each game module has its own rules and gameplay mechanics.
+ */
+
 #include <iostream>
+#include <vector>
+#include <string>
+#include <limits>
+#include <cstdlib>
+
 #include "Numerical_TTT.h"
 #include "TTT_4X4.h"
 #include "ObstaclesTTT.h"
@@ -13,77 +53,133 @@
 #include "FourInARow.h"
 #include "TTT_5X5.h"
 #include "MemoryTTT.h"
+#include "Ultimate_TTT.h"
+#include "Diamond_TicTacToe.h"
+
 using namespace std;
 
+const string c_reset = "\033[0m";
+const string c_red = "\033[31m";
+const string c_green = "\033[32m";
+const string c_yellow = "\033[33m";
+const string c_blue = "\033[34m";
+const string c_magenta = "\033[35m";
+const string c_cyan = "\033[36m";
+const string c_bold = "\033[1m";
+
+void clearScreen() {
+#ifdef _WIN32
+    system("cls");
+#else
+    system("clear");
+#endif
+}
+
+void printHeader() {
+    cout << c_magenta << c_bold;
+    cout << "=============================================\n";
+    cout << "       B O A R D   G A M E   H U B           \n";
+    cout << "=============================================\n" << c_reset;
+    cout << "\n";
+    cout << c_yellow << "         __(.)<  " << c_cyan << "QUACK!" << c_reset << "\n";
+    cout << c_yellow << "         \\_)   " << c_reset << "\n";
+    cout << "\n";
+}
+
+struct GameOption {
+    string name;
+    int id;
+};
+
 int main() {
-    int choice;
+    vector<GameOption> games = {
+        {"SUS Game Challenge", 1},
+        {"Four In A Row", 2},
+        {"5x5 Tic-Tac-Toe", 3},
+        {"Word Tic-Tac-Toe", 4},
+        {"Misere Tic-Tac-Toe", 5},
+        {"Diamond Tic-Tac-Toe",6},
+        {"4x4 Tic-Tac-Toe", 7},
+        {"Pyramid Tic-Tac-Toe", 8},
+        {"Numerical Tic-Tac-Toe", 9},
+        {"Obstacles Tic-Tac-Toe", 10},
+        {"Infinity Tic-Tac-Toe", 11},   
+        {"Ultimate Tic-Tac-Toe",12},
+        {"Memory Tic-Tac-Toe", 13},
+        {"EXIT GAME", 0}
+    };
 
-    do {
-        cout << "=== Games Menu ===\n";
-        cout << "1. SUS Game\n";
-        cout << "2. Four In a Row Game\n";
-        cout << "3. 5X5 Tic-Tac-Toe\n";
-        cout << "4. Word Tic-Tac-Toe\n";
-        cout << "5. Misere Tic-Tac-Toe\n";
-        cout << "6. Diamond Tic-Tac-Toe\n";
-        cout <<"7. 4X4 Tic-Tac-Toe\n";
-        cout << "8. Pyramid Tic-Tac-Toe\n";
-        cout << "9. Numerical Tic-Tac-Toe\n";
-        cout << "10. Obstacles Tic-Tac-Toe \n";
-        cout << "11. Infinity Tic-Tac-Toe\n";
-        cout << "12. Ultimate Tic-Tac-Toe\n";
-        cout << "13. Memory Tic-Tac-Toe\n";
-        cout << "0. Exit\n";
-        cout << "Enter your choice: ";
-        cin >> choice;
+    int choice = -1;
 
-        switch (choice) {
-        case 1 :
-            playSUSGame();
-            break;
-        case 2:
-            playFourInARow();
-            break;
-        case 3:
-            playTTT5x5();
-            break;
-        case 4:
-            playWordTTT();
-            break;
-        case 5:
-            run_misere_game();
-            break;
-        case 6:
-            playDiamondTTT();
-            break;
-        case 7: 
-            playTTT4x4();
-            break;
-        case 8:
-            playPyramidTTT();
-            break;
-        case 9:
-            playNumericalTTT();
-            break;
-        case 10:
-            playObstaclesTTT();
-            break;
-        case 12:
-            playUltimateTTT();
-            break;
-        case 11:
-            playInfinityTTT();
-            break;
-        case 13:
-            playMemoryTTT();
-            break;
-        case 0:
-            cout << "Exiting...\n";
-            break;
-        default:
-            cout << "Invalid choice!\n";
+    while (true) {
+        clearScreen();
+        printHeader();
+
+        cout << c_green << "Available Games:\n" << c_reset;
+        cout << "----------------\n";
+
+        for (size_t i = 0; i < games.size(); ++i) {
+            if (games[i].id == 0) {
+                cout << c_red << " [" << games[i].id << "] " << games[i].name << c_reset << "\n";
+            }
+            else {
+                cout << c_blue << " [" << games[i].id << "] " << c_reset << games[i].name << "\n";
+            }
         }
-    } while (choice != 0);
+        cout << "----------------\n";
+
+        cout << c_bold << "\n >> Enter Game ID to play: " << c_reset;
+
+        if (!(cin >> choice)) {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << c_red << "\n [!] Invalid Input! Please enter a number.\n" << c_reset;
+            cout << "Press Enter to try again...";
+            cin.ignore(); cin.get();
+            continue;
+        }
+
+        if (choice == 0) {
+            cout << "\n" << c_magenta << "Thanks for playing! Goodbye! 🦆" << c_reset << "\n";
+            break;
+        }
+
+        bool found = false;
+        for (const auto& game : games) {
+            if (game.id == choice) {
+                found = true;
+
+                clearScreen();
+
+                switch (choice) {
+                case 1: playSUSGame(); break;
+                case 2: playFourInARow(); break;
+                case 3: playTTT5x5(); break;
+                case 4: playWordTTT(); break;
+                case 5: run_misere_game(); break;
+                case 6: playDiamondTTT(); break;
+                case 7: playTTT4x4(); break;
+                case 8: playPyramidTTT(); break;
+                case 9: playNumericalTTT(); break;
+                case 10: playObstaclesTTT(); break;
+                case 11: playInfinityTTT(); break;
+                case 12: playUltimateTTT(); break;
+                case 13: playMemoryTTT(); break;
+                }
+
+                cout << "\nPress Enter to return to menu...";
+                cin.ignore();
+                cin.get();
+                break;
+            }
+        }
+
+        if (!found) {
+            cout << c_red << "\n [!] Game not found! Check the ID and try again.\n" << c_reset;
+            cout << "Press Enter to continue...";
+            cin.ignore(); cin.get();
+        }
+    }
 
     return 0;
 }

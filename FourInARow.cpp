@@ -1,7 +1,11 @@
-﻿#include "FourInARow.h"
+﻿/**
+ * @file FourInARow.cpp
+ * @brief Implementation of logic and AI for Four-in-a-Row.
+ */
+#include "FourInARow.h"
 #include <iostream>
-#include <algorithm> 
-#include <cmath>     
+#include <algorithm> // for max, min
+#include <climits>   // for INT_MIN, INT_MAX
 
 using namespace std;
 
@@ -21,6 +25,8 @@ FourInARow_Board::FourInARow_Board() : Board<char>(6, 7) {
 FourInARow_Board::~FourInARow_Board() {}
 
 int FourInARow_Board::get_available_row(int col) const {
+    if (col < 0 || col >= columns) return -1;
+    // Iterate from bottom (row 5) to top (row 0)
     for (int i = rows - 1; i >= 0; --i) {
         if (board[i][col] == ' ') return i;
     }
@@ -29,8 +35,8 @@ int FourInARow_Board::get_available_row(int col) const {
 
 bool FourInARow_Board::update_board(Move<char>* move) {
     int col = move->get_y();
-    if (col < 0 || col >= columns) return false;
-    int row = get_available_row(col);
+    int row = get_available_row(col); // Gravity Logic
+
     if (row != -1) {
         board[row][col] = move->get_symbol();
         n_moves++;
@@ -90,55 +96,42 @@ bool FourInARow_Board::game_is_over(Player<char>* player) { return is_win(player
 // Implementation of FourInARow_UI
 // ==========================================
 
-FourInARow_UI::FourInARow_UI() : UI<char>("", 0) {}
+FourInARow_UI::FourInARow_UI() : UI<char>(0) {}
 
 Player<char>* FourInARow_UI::create_player(string& name, char symbol, PlayerType type) {
     return new Player<char>(name, symbol, type);
 }
 
-void FourInARow_UI::display_colored_board(FourInARow_Board& b) {
-    vector<vector<char>> matrix = b.get_board_matrix();
+void FourInARow_UI::display_board_matrix(const vector<vector<char>>& matrix) const {
+    vector<pair<int, int>> empty_winning;
+    display_colored_board(matrix, empty_winning);
+}
 
-    // Header
-    cout << "\n    ";
-    for (int j = 0; j < 7; ++j) cout << YELLOW << "  " << j << " " << RESET;
-    cout << "\n   " << BLUE << "╔═══════════════════════════╗" << RESET << "\n";
+void FourInARow_UI::display_colored_board(const vector<vector<char>>& matrix, const vector<pair<int, int>>& winning_cells) const {
+    cout << "\n     ";
+    for (int j = 0; j < 7; ++j) cout << " " << j << "  ";
+    cout << "\n";
+    cout << "   " << string(29, '-') << "\n";
 
     for (int i = 0; i < 6; ++i) {
-        cout << YELLOW << " " << i << " " << RESET << BLUE << "║" << RESET;
+        cout << " " << i << " |";
         for (int j = 0; j < 7; ++j) {
             char cell = matrix[i][j];
-
             bool isWinningCell = false;
-            for (auto p : b.winning_cells) {
+            for (auto p : winning_cells) {
                 if (p.first == i && p.second == j) {
-                    isWinningCell = true;
-                    break;
+                    isWinningCell = true; break;
                 }
             }
-
             cout << " ";
-
-            if (isWinningCell) {
-                cout << GREEN_BG << BOLD << cell << RESET;
-            }
-            else if (cell == 'X') {
-                cout << RED << BOLD << cell << RESET;
-            }
-            else if (cell == 'O') {
-                cout << BLUE << BOLD << cell << RESET;
-            }
-            else {
-                cout << ".";
-            }
-            cout << " ";
-
-            if (j < 6) cout << "|";
+            if (isWinningCell) cout << GREEN_BG << BOLD << cell << RESET;
+            else if (cell == 'X') cout << RED << BOLD << cell << RESET;
+            else if (cell == 'O') cout << BLUE << BOLD << cell << RESET;
+            else cout << " ";
+            cout << " |";
         }
-        cout << BLUE << "║" << RESET << "\n";
-        if (i < 5) cout << "   " << BLUE << "║" << RESET << "---+---+---+---+---+---+---" << BLUE << "║" << RESET << "\n";
+        cout << "\n   " << string(29, '-') << "\n";
     }
-    cout << "   " << BLUE << "╚═══════════════════════════╝" << RESET << "\n";
     cout << endl;
 }
 
@@ -161,7 +154,7 @@ Move<char>* FourInARow_UI::get_move(Player<char>* player) {
         }
     }
     else {
-        // AI Logic
+        // AI Logic with Alpha-Beta Pruning
         cout << YELLOW << player->get_name() << " is thinking..." << RESET << "\n";
 
         char cpuSymbol = player->get_symbol();
@@ -169,20 +162,21 @@ Move<char>* FourInARow_UI::get_move(Player<char>* player) {
 
         int bestScore = -100000000;
         int bestCol = -1;
+
         vector<int> validCols;
         for (int c = 0; c < 7; ++c) if (board->get_available_row(c) != -1) validCols.push_back(c);
 
-        if (board->get_board_matrix()[5][3] == ' ') {
-            bool isEmpty = true;
-            for (auto row : board->get_board_matrix()) for (auto cell : row) if (cell != ' ') isEmpty = false;
-            if (isEmpty) return new Move<char>(0, 3, cpuSymbol);
+        // Heuristic: Prefer center column first
+        if (board->get_board_matrix()[5][3] == ' ' && board->get_n_moves() == 0) {
+            return new Move<char>(0, 3, cpuSymbol);
         }
 
         for (int c : validCols) {
             FourInARow_Board tempBoard = *board;
             Move<char> tempMove(0, c, cpuSymbol);
             tempBoard.update_board(&tempMove);
-            // Alpha-Beta ranges
+
+            // Call Minimax with very large Alpha/Beta windows
             int score = minimax(tempBoard, 5, false, cpuSymbol, humanSymbol, -100000000, 100000000);
             if (score > bestScore) {
                 bestScore = score;
@@ -200,7 +194,10 @@ Move<char>* FourInARow_UI::get_move(Player<char>* player) {
 int FourInARow_UI::evaluate_board(FourInARow_Board& b, char symbol) {
     int score = 0;
     vector<vector<char>> matrix = b.get_board_matrix();
+
+    // Center Column Preference: Center pieces have more potential winning lines
     for (int r = 0; r < 6; ++r) if (matrix[r][3] == symbol) score += 4;
+
     score += count_sequences(matrix, symbol, 4) * 10000;
     score += count_sequences(matrix, symbol, 3) * 100;
     score += count_sequences(matrix, symbol, 2) * 10;
@@ -209,6 +206,8 @@ int FourInARow_UI::evaluate_board(FourInARow_Board& b, char symbol) {
 
 int FourInARow_UI::count_sequences(const vector<vector<char>>& b, char symbol, int length) {
     int count = 0;
+    // Check all directions for sequences of 'length'
+    // ... (Horizontal, Vertical, Diagonals) ...
     // Horizontal
     for (int r = 0; r < 6; r++) {
         for (int c = 0; c < 7 - length + 1; c++) {
@@ -258,6 +257,8 @@ int FourInARow_UI::count_sequences(const vector<vector<char>>& b, char symbol, i
 int FourInARow_UI::minimax(FourInARow_Board& board, int depth, bool isMaximizing, char cpuSymbol, char humanSymbol, int alpha, int beta) {
     Player<char> cpu("CPU", cpuSymbol, PlayerType::COMPUTER);
     Player<char> human("Human", humanSymbol, PlayerType::HUMAN);
+    cpu.set_board_ptr(&board);
+    human.set_board_ptr(&board);
 
     if (board.is_win(&cpu)) return 100000 + depth;
     if (board.is_win(&human)) return -100000 - depth;
@@ -270,10 +271,11 @@ int FourInARow_UI::minimax(FourInARow_Board& board, int depth, bool isMaximizing
                 FourInARow_Board tempBoard = board;
                 Move<char> move(0, c, cpuSymbol);
                 tempBoard.update_board(&move);
-                int eval = minimax(tempBoard, depth - 1, false, cpuSymbol, humanSymbol, alpha, beta);
 
+                int eval = minimax(tempBoard, depth - 1, false, cpuSymbol, humanSymbol, alpha, beta);
                 maxEval = max(maxEval, eval);
                 alpha = max(alpha, eval);
+                // Alpha-Beta Cutoff
                 if (beta <= alpha) break;
             }
         }
@@ -286,10 +288,11 @@ int FourInARow_UI::minimax(FourInARow_Board& board, int depth, bool isMaximizing
                 FourInARow_Board tempBoard = board;
                 Move<char> move(0, c, humanSymbol);
                 tempBoard.update_board(&move);
-                int eval = minimax(tempBoard, depth - 1, true, cpuSymbol, humanSymbol, alpha, beta);
 
+                int eval = minimax(tempBoard, depth - 1, true, cpuSymbol, humanSymbol, alpha, beta);
                 minEval = min(minEval, eval);
                 beta = min(beta, eval);
+                // Alpha-Beta Cutoff
                 if (beta <= alpha) break;
             }
         }
@@ -297,9 +300,6 @@ int FourInARow_UI::minimax(FourInARow_Board& board, int depth, bool isMaximizing
     }
 }
 
-// ------------------------------------------------------------------
-// Main Game Function
-// ------------------------------------------------------------------
 void playFourInARow() {
     int choice;
     cout << YELLOW << "=== " << BOLD << "Four-in-a-Row (Connect 4)" << RESET << YELLOW << " ===\n" << RESET;
@@ -309,22 +309,19 @@ void playFourInARow() {
     cout << "Enter choice: ";
     cin >> choice;
 
-    Player<char>* players[2];
+    Player<char>** players = new Player<char>*[2];
     FourInARow_Board* board = new FourInARow_Board();
     FourInARow_UI* ui = new FourInARow_UI();
 
     if (choice == 3) {
-        // AI vs AI Setup
         players[0] = new Player<char>("Smart AI 1", 'X', PlayerType::COMPUTER);
         players[1] = new Player<char>("Smart AI 2", 'O', PlayerType::COMPUTER);
     }
     else {
-        // Setup Player 1 (Human)
         string name1;
         cout << "Enter Player 1 name: "; cin >> name1;
         players[0] = new Player<char>(name1, 'X', PlayerType::HUMAN);
 
-        // Setup Player 2 (Human or AI)
         if (choice == 2) {
             players[1] = new Player<char>("Smart Computer", 'O', PlayerType::COMPUTER);
         }
@@ -338,11 +335,11 @@ void playFourInARow() {
     players[0]->set_board_ptr(board);
     players[1]->set_board_ptr(board);
 
-    // Custom Game Loop
     Player<char>* currPlayer = players[0];
     while (true) {
+
         cout << YELLOW << "=== Four-in-a-Row ===" << RESET << endl;
-        ui->display_colored_board(*board);
+        ui->display_colored_board(board->get_board_matrix(), board->winning_cells);
 
         Move<char>* move = ui->get_move(currPlayer);
         while (!board->update_board(move)) {
@@ -351,12 +348,12 @@ void playFourInARow() {
 
         if (board->is_win(currPlayer)) {
             cout << GREEN_BG << BOLD << "    GAME OVER!    " << RESET << endl;
-            ui->display_colored_board(*board);
+            ui->display_colored_board(board->get_board_matrix(), board->winning_cells);
             cout << YELLOW << BOLD << currPlayer->get_name() << " Wins!" << RESET << endl;
             break;
         }
         if (board->is_draw(currPlayer)) {
-            ui->display_colored_board(*board);
+            ui->display_colored_board(board->get_board_matrix(), board->winning_cells);
             cout << YELLOW << "It's a Draw!" << RESET << endl;
             break;
         }
@@ -368,6 +365,7 @@ void playFourInARow() {
     delete ui;
     delete players[0];
     delete players[1];
+    delete[] players;
 
     cout << "\nPress Enter to return to menu...";
     cin.ignore(); cin.get();
