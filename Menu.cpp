@@ -45,45 +45,46 @@
 #include "WordTTT.h"
 #include "SUS_Game.h"
 #include "MisereTicTacToe.h"
-#include "Diamond_TicTacToe.h"
-#include "Ultimate_TTT.h"
-
 #include "PyramidTTT.h"
 #include "InfinityTTT.h"
 #include "FourInARow.h"
 #include "TTT_5X5.h"
 #include "MemoryTTT.h"
-#include "Ultimate_TTT.h"
-#include "Diamond_TicTacToe.h"
 
 using namespace std;
 
-const string c_reset = "\033[0m";
-const string c_red = "\033[31m";
-const string c_green = "\033[32m";
-const string c_yellow = "\033[33m";
-const string c_blue = "\033[34m";
+const string c_reset   = "\033[0m";
+const string c_red     = "\033[31m";
+const string c_green   = "\033[32m";
+const string c_yellow  = "\033[33m";
+const string c_blue    = "\033[34m";
 const string c_magenta = "\033[35m";
-const string c_cyan = "\033[36m";
-const string c_bold = "\033[1m";
+const string c_cyan    = "\033[36m";
+const string c_bold    = "\033[1m";
 
 void clearScreen() {
-#ifdef _WIN32
-    system("cls");
-#else
-    system("clear");
-#endif
+    #ifdef _WIN32
+        system("cls");
+    #else
+        system("clear");
+    #endif
 }
 
 void printHeader() {
+    cout << "\n";
     cout << c_magenta << c_bold;
-    cout << "=============================================\n";
-    cout << "       B O A R D   G A M E   H U B           \n";
-    cout << "=============================================\n" << c_reset;
+    cout << "\t  ________    _      __  __  ______ \n";
+    cout << "\t /  ______|  / \\    |  \\/  ||  ____|\n";
+    cout << "\t | |  __    / _ \\   | \\  / || |__   \n";
+    cout << "\t | | |_ |  / ___ \\  | |\\/| ||  __|  \n";
+    cout << "\t | |__| | / /   \\ \\ | |  | || |____ \n";
+    cout << "\t \\______//_/     \\_\\|_|  |_||______|\n" << c_reset;
+    
     cout << "\n";
-    cout << c_yellow << "         __(.)<  " << c_cyan << "QUACK!" << c_reset << "\n";
-    cout << c_yellow << "         \\_)   " << c_reset << "\n";
+    cout << c_yellow << "\t         __(.)<  " << c_cyan << "QUACK!" << c_reset << "\n";
+    cout << c_yellow << "\t         \\___)   " << c_reset << "\n";
     cout << "\n";
+    cout << c_cyan << "\t=========================================\n" << c_reset;
 }
 
 struct GameOption {
@@ -93,18 +94,17 @@ struct GameOption {
 
 int main() {
     vector<GameOption> games = {
+        {"Standard 3x3 Tic-Tac-Toe", 99},
         {"SUS Game Challenge", 1},
         {"Four In A Row", 2},
         {"5x5 Tic-Tac-Toe", 3},
         {"Word Tic-Tac-Toe", 4},
         {"Misere Tic-Tac-Toe", 5},
-        {"Diamond Tic-Tac-Toe",6},
         {"4x4 Tic-Tac-Toe", 7},
         {"Pyramid Tic-Tac-Toe", 8},
         {"Numerical Tic-Tac-Toe", 9},
         {"Obstacles Tic-Tac-Toe", 10},
-        {"Infinity Tic-Tac-Toe", 11},   
-        {"Ultimate Tic-Tac-Toe",12},
+        {"Infinity Tic-Tac-Toe", 11},
         {"Memory Tic-Tac-Toe", 13},
         {"EXIT GAME", 0}
     };
@@ -115,21 +115,19 @@ int main() {
         clearScreen();
         printHeader();
 
-        cout << c_green << "Available Games:\n" << c_reset;
-        cout << "----------------\n";
-
+        cout << c_green << "\tAvailable Games:\n" << c_reset;
+        
         for (size_t i = 0; i < games.size(); ++i) {
             if (games[i].id == 0) {
-                cout << c_red << " [" << games[i].id << "] " << games[i].name << c_reset << "\n";
-            }
-            else {
-                cout << c_blue << " [" << games[i].id << "] " << c_reset << games[i].name << "\n";
+                cout << c_red << "\t [" << games[i].id << "] " << games[i].name << c_reset << "\n";
+            } else {
+                cout << c_blue << "\t [" << games[i].id << "] " << c_reset << games[i].name << "\n";
             }
         }
-        cout << "----------------\n";
+        cout << c_cyan << "\t=========================================\n" << c_reset;
 
         cout << c_bold << "\n >> Enter Game ID to play: " << c_reset;
-
+        
         if (!(cin >> choice)) {
             cin.clear();
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
@@ -148,27 +146,26 @@ int main() {
         for (const auto& game : games) {
             if (game.id == choice) {
                 found = true;
-
+                
                 clearScreen();
-
+                
                 switch (choice) {
-                case 1: playSUSGame(); break;
-                case 2: playFourInARow(); break;
-                case 3: playTTT5x5(); break;
-                case 4: playWordTTT(); break;
-                case 5: run_misere_game(); break;
-                case 6: playDiamondTTT(); break;
-                case 7: playTTT4x4(); break;
-                case 8: playPyramidTTT(); break;
-                case 9: playNumericalTTT(); break;
-                case 10: playObstaclesTTT(); break;
-                case 11: playInfinityTTT(); break;
-                case 12: playUltimateTTT(); break;
-                case 13: playMemoryTTT(); break;
+                    case 1: playSUSGame(); break;
+                    case 2: playFourInARow(); break;
+                    case 3: playTTT5x5(); break;
+                    case 4: playWordTTT(); break;
+                    case 5: run_misere_game(); break;
+                    case 7: playTTT4x4(); break;
+                    case 8: playPyramidTTT(); break;
+                    case 9: playNumericalTTT(); break;
+                    case 10: playObstaclesTTT(); break;
+                    case 11: playInfinityTTT(); break;
+                    case 13: playMemoryTTT(); break;
+                    case 99: /* Game 99 */ break;
                 }
 
                 cout << "\nPress Enter to return to menu...";
-                cin.ignore();
+                cin.ignore(); 
                 cin.get();
                 break;
             }
