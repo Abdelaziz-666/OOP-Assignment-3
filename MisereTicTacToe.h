@@ -1,3 +1,11 @@
+/**
+ * @brief Game 5: Misere Tic Tac Toe Implementation
+ * * This class applies the "A PIE" principles:
+ * - Inheritance: Inherits from the generic Board<char> class.
+ * - Polymorphism: Overrides standard win/loss checking methods.
+ * - Encapsulation: Keeps game-specific logic contained within this class.
+ */
+
 #ifndef MISERE_TIC_TAC_TOE_H
 #define MISERE_TIC_TAC_TOE_H
 
@@ -10,13 +18,7 @@
 
 using namespace std;
 
-/**
- * @brief Game 5: Misere Tic Tac Toe Implementation
- * * This class applies the "A PIE" principles:
- * - Inheritance: Inherits from the generic Board<char> class.
- * - Polymorphism: Overrides standard win/loss checking methods.
- * - Encapsulation: Keeps game-specific logic contained within this class.
- */
+
 class MisereBoard : public Board<char> {
 public:
     // Constructor initializes the 3x3 board

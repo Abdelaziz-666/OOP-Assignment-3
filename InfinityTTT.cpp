@@ -1,9 +1,20 @@
+/**
+ * @file InfinityTTT.cpp
+ * @brief Implementation of Infinity Tic-Tac-Toe logic and UI.
+ */
+
 #include "InfinityTTT.h"
 #include <iostream>
-#include <algorithm> 
+#include <algorithm> // max, min
+#include <iomanip>
 
 using namespace std;
 
+
+
+// ==========================================
+// Implementation of InfinityTTT_Board
+// ==========================================
 
 InfinityTTT_Board::InfinityTTT_Board() : Board<char>(3, 3) {
     for (int i = 0; i < rows; i++) {
@@ -18,12 +29,14 @@ InfinityTTT_Board::~InfinityTTT_Board() {}
 bool InfinityTTT_Board::update_board(Move<char>* move) {
     int r = move->get_x();
     int c = move->get_y();
-    char s = move->get_symbol(); 
+    char s = move->get_symbol();
 
+    // Validate coordinates and cell availability
     if (r < 0 || r >= rows || c < 0 || c >= columns || board[r][c] != ' ') {
         return false;
     }
 
+    // FIFO Logic: Remove oldest piece if count >= 3
     if (s == 'X' || s == 'x') {
         if (x_moves.size() >= 3) {
             pair<int, int> old = x_moves.front();
@@ -56,18 +69,21 @@ bool InfinityTTT_Board::is_win(Player<char>* player) {
     char s = player->get_symbol();
     winning_cells.clear();
 
+    // Check Rows
     for (int i = 0; i < 3; i++) {
         if (board[i][0] == s && board[i][1] == s && board[i][2] == s) {
             winning_cells = { {i,0}, {i,1}, {i,2} };
             return true;
         }
     }
+    // Check Columns
     for (int i = 0; i < 3; i++) {
         if (board[0][i] == s && board[1][i] == s && board[2][i] == s) {
             winning_cells = { {0,i}, {1,i}, {2,i} };
             return true;
         }
     }
+    // Check Diagonals
     if (board[0][0] == s && board[1][1] == s && board[2][2] == s) {
         winning_cells = { {0,0}, {1,1}, {2,2} };
         return true;
@@ -83,7 +99,8 @@ bool InfinityTTT_Board::is_win(Player<char>* player) {
 bool InfinityTTT_Board::is_lose(Player<char>* player) { return false; }
 
 bool InfinityTTT_Board::is_draw(Player<char>* player) {
-    return false; 
+    // Draws are impossible in this variant by filling the board
+    return false;
 }
 
 bool InfinityTTT_Board::game_is_over(Player<char>* player) {
@@ -94,7 +111,7 @@ bool InfinityTTT_Board::game_is_over(Player<char>* player) {
 // Implementation of InfinityTTT_UI
 // ==========================================
 
-InfinityTTT_UI::InfinityTTT_UI() : UI<char>("", 0) {}
+InfinityTTT_UI::InfinityTTT_UI() : UI<char>(3) {}
 
 Player<char>* InfinityTTT_UI::create_player(string& name, char symbol, PlayerType type) {
     return new Player<char>(name, symbol, type);
@@ -105,11 +122,11 @@ void InfinityTTT_UI::display_colored_board(InfinityTTT_Board& b, char currentSym
     pair<int, int> to_fade = b.get_next_to_disappear(currentSymbol);
 
     cout << "\n";
-    cout << CYAN << "     0   1   2" << RESET << "\n";
-    cout << BLUE << "   ?????????????" << RESET << "\n";
+    cout << "     0   1   2\n";
+    cout << "   -------------\n";
 
     for (int i = 0; i < 3; ++i) {
-        cout << CYAN << " " << i << " " << RESET << BLUE << "?" << RESET;
+        cout << " " << i << " |";
         for (int j = 0; j < 3; ++j) {
             char cell = matrix[i][j];
 
@@ -118,34 +135,28 @@ void InfinityTTT_UI::display_colored_board(InfinityTTT_Board& b, char currentSym
 
             bool isFading = (i == to_fade.first && j == to_fade.second);
 
-            cout << " ";
             if (isWin) {
-                cout << GREEN_BG << BOLD << cell << RESET;
+                cout << " " << GREEN_BG << BOLD << cell << RESET << " |";
             }
             else if (isFading) {
-                cout << "\033[90m" << cell << RESET;
+                cout << " " << GRAY << cell << RESET << " |";
             }
             else if (cell == 'X') {
-                cout << RED << BOLD << cell << RESET;
+                cout << " " << RED << BOLD << cell << RESET << " |";
             }
             else if (cell == 'O') {
-                cout << BLUE << BOLD << cell << RESET;
+                cout << " " << BLUE << BOLD << cell << RESET << " |";
             }
             else {
-                cout << " ";
+                cout << "   |";
             }
-            cout << " ";
-
-            if (j < 2) cout << BLUE << "?" << RESET;
         }
-        cout << BLUE << "?" << RESET << "\n";
-        if (i < 2) cout << "   " << BLUE << "?????????????" << RESET << "\n";
+        cout << "\n   -------------\n";
     }
-    cout << "   " << BLUE << "?????????????" << RESET << "\n";
 
     if (to_fade.first != -1) {
         cout << "\n" << YELLOW << "Warning: The piece marked in "
-            << "\033[90m" << "GRAY" << YELLOW
+            << GRAY << "GRAY" << YELLOW
             << " will disappear on your next move!" << RESET << "\n";
     }
 }
@@ -194,19 +205,26 @@ Move<char>* InfinityTTT_UI::get_move(Player<char>* player) {
                 }
             }
         }
+
+        if (bestMove == nullptr) {
+            for (int i = 0; i < 3; i++)
+                for (int j = 0; j < 3; j++)
+                    if (board->get_board_matrix()[i][j] == ' ')
+                        return new Move<char>(i, j, cpuSymbol);
+        }
+
         return bestMove;
     }
 }
-
-// ==========================================
-// AI Implementation (Minimax)
-// ==========================================
 
 int InfinityTTT_UI::evaluate_board(InfinityTTT_Board& board, char symbol) { return 0; }
 
 int InfinityTTT_UI::minimax(InfinityTTT_Board& board, int depth, bool isMaximizing, char cpuSymbol, char humanSymbol) {
     Player<char> cpu("CPU", cpuSymbol, PlayerType::COMPUTER);
     Player<char> human("Human", humanSymbol, PlayerType::HUMAN);
+
+    cpu.set_board_ptr(&board);
+    human.set_board_ptr(&board);
 
     if (board.is_win(&cpu)) return 100 + depth;
     if (board.is_win(&human)) return -100 - depth;
@@ -222,7 +240,7 @@ int InfinityTTT_UI::minimax(InfinityTTT_Board& board, int depth, bool isMaximizi
                     temp.update_board(&m);
 
                     int eval = minimax(temp, depth - 1, false, cpuSymbol, humanSymbol);
-                    maxEval = max(maxEval, eval); 
+                    maxEval = max(maxEval, eval);
                 }
             }
         }
@@ -238,7 +256,7 @@ int InfinityTTT_UI::minimax(InfinityTTT_Board& board, int depth, bool isMaximizi
                     temp.update_board(&m);
 
                     int eval = minimax(temp, depth - 1, true, cpuSymbol, humanSymbol);
-                    minEval = min(minEval, eval); 
+                    minEval = min(minEval, eval);
                 }
             }
         }
@@ -249,33 +267,29 @@ int InfinityTTT_UI::minimax(InfinityTTT_Board& board, int depth, bool isMaximizi
 // ==========================================
 // Main Game Loop
 // ==========================================
-
 void playInfinityTTT() {
     int choice;
     cout << CYAN << "=== " << BOLD << "Infinity Tic-Tac-Toe" << RESET << CYAN << " ===\n" << RESET;
     cout << "Each player has max 3 pieces.\nOn the 4th move, your oldest piece disappears!\n\n";
     cout << "1. Human vs Human\n";
     cout << "2. Human vs Smart AI\n";
-    cout << "3. Smart AI vs Smart AI\n"; 
+    cout << "3. Smart AI vs Smart AI\n";
     cout << "Enter choice: ";
     cin >> choice;
 
-    Player<char>* players[2];
+    Player<char>** players = new Player<char>*[2];
     InfinityTTT_Board* board = new InfinityTTT_Board();
     InfinityTTT_UI* ui = new InfinityTTT_UI();
 
     if (choice == 3) {
-        // AI vs AI Setup
         players[0] = new Player<char>("Smart AI 1", 'X', PlayerType::COMPUTER);
         players[1] = new Player<char>("Smart AI 2", 'O', PlayerType::COMPUTER);
     }
     else {
-        // Human Setup (for P1)
         string name1;
         cout << "Enter Player 1 name (X): "; cin >> name1;
         players[0] = new Player<char>(name1, 'X', PlayerType::HUMAN);
 
-        // P2 Setup (Human or AI)
         if (choice == 2) {
             players[1] = new Player<char>("Infinity AI", 'O', PlayerType::COMPUTER);
         }
@@ -303,7 +317,7 @@ void playInfinityTTT() {
 
         if (board->is_win(currPlayer)) {
             cout << GREEN_BG << BOLD << "    GAME OVER!    " << RESET << endl;
-            ui->display_colored_board(*board, ' '); 
+            ui->display_colored_board(*board, ' ');
             cout << YELLOW << BOLD << currPlayer->get_name() << " Wins!" << RESET << endl;
             break;
         }
@@ -315,6 +329,7 @@ void playInfinityTTT() {
     delete ui;
     delete players[0];
     delete players[1];
+    delete[] players;
 
     cout << "\nPress Enter to return to menu...";
     cin.ignore(); cin.get();

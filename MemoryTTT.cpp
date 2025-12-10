@@ -6,12 +6,20 @@
 using namespace std;
 
 // ====== MemoryBoard ======
+
+/**
+ * @brief Constructor: Initializes the visible and hidden boards.
+ */
 MemoryBoard::MemoryBoard() : Board<char>(3, 3) {
-    board.assign(3, vector<char>(3, '-'));      
+    board.assign(3, vector<char>(3, '-'));
     hidden_board.assign(3, vector<char>(3, '-'));
 }
 
-// ====== Update board ======
+/**
+ * @brief Updates the board with the player's move.
+ * @param move Pointer to the Move object.
+ * @return True if the move is valid, false otherwise.
+ */
 bool MemoryBoard::update_board(Move<char>* move) {
     int x = move->get_x();
     int y = move->get_y();
@@ -19,22 +27,30 @@ bool MemoryBoard::update_board(Move<char>* move) {
 
     if (x < 0 || x >= 3 || y < 0 || y >= 3) return false;
     if (hidden_board[x][y] != '-') return false;
+
     hidden_board[x][y] = s;
-    wcout.imbue(locale(""));     
-    board[x][y] = L'\u20E0';          
+    wcout.imbue(locale(""));
+    board[x][y] = L'\u20E0';  // Hide the mark
     n_moves++;
     return true;
 }
 
-// ====== Win check ======
+/**
+ * @brief Checks if the player has won.
+ * @param player Pointer to the player.
+ * @return True if player has a 3-in-a-row in hidden board.
+ */
 bool MemoryBoard::is_win(Player<char>* player) {
     char s = player->get_symbol();
+    // Check rows
     for (int i = 0; i < 3; i++)
         if (hidden_board[i][0] == s && hidden_board[i][1] == s && hidden_board[i][2] == s)
             return true;
+    // Check columns
     for (int j = 0; j < 3; j++)
         if (hidden_board[0][j] == s && hidden_board[1][j] == s && hidden_board[2][j] == s)
             return true;
+    // Check diagonals
     if (hidden_board[0][0] == s && hidden_board[1][1] == s && hidden_board[2][2] == s)
         return true;
     if (hidden_board[0][2] == s && hidden_board[1][1] == s && hidden_board[2][0] == s)
@@ -43,27 +59,49 @@ bool MemoryBoard::is_win(Player<char>* player) {
     return false;
 }
 
+/**
+ * @brief Checks if the player has lost (unused in this variant).
+ * @param player Pointer to the player.
+ * @return Always false for Memory TTT.
+ */
 bool MemoryBoard::is_lose(Player<char>* player) {
     return false;
 }
-// ====== Draw check ======
+
+/**
+ * @brief Checks for a draw condition.
+ * @param player Pointer to the player.
+ * @return True if all cells filled and no winner.
+ */
 bool MemoryBoard::is_draw(Player<char>* player) {
     return n_moves == 9 && !is_win(player);
 }
 
-// ====== Game over check ======
+/**
+ * @brief Checks if the game is over.
+ * @param player Pointer to the player.
+ * @return True if game is won or drawn.
+ */
 bool MemoryBoard::game_is_over(Player<char>* player) {
     return is_win(player) || is_draw(player);
 }
 
 // ====== MemoryUI ======
+
+/**
+ * @brief Constructor: Sets up the UI for Memory Tic-Tac-Toe.
+ * @param cell_width Width of each cell in display.
+ */
 MemoryUI::MemoryUI(int cell_width) : UI<char>(cell_width) {}
 
-// ====== Get move ======
-// ====== Get move ======
+/**
+ * @brief Gets the next move from a player.
+ * @param player Pointer to the player.
+ * @return Pointer to the Move object.
+ */
 Move<char>* MemoryUI::get_move(Player<char>* player) {
     int x, y;
-    char s = player->get_symbol(); 
+    char s = player->get_symbol();
 
     if (player->get_type() == PlayerType::HUMAN) {
         cout << player->get_name() << "'s turn (" << s << ").\n";
@@ -86,12 +124,21 @@ Move<char>* MemoryUI::get_move(Player<char>* player) {
     return new Move<char>(x, y, s);
 }
 
-// ====== Create player ======
+/**
+ * @brief Creates a player object.
+ * @param name Player name.
+ * @param symbol Player symbol ('X' or 'O').
+ * @param type Human or Computer.
+ * @return Pointer to the created Player object.
+ */
 Player<char>* MemoryUI::create_player(string& name, char symbol, PlayerType type) {
     return new Player<char>(name, symbol, type);
 }
 
-// ====== Setup players ======
+/**
+ * @brief Sets up the two players and assigns them a shared board.
+ * @return Array of two Player pointers.
+ */
 Player<char>** MemoryUI::setup_players() {
     Player<char>** players = new Player<char>*[2];
 
@@ -119,7 +166,9 @@ Player<char>** MemoryUI::setup_players() {
     return players;
 }
 
-// ====== playMemoryTTT ======
+/**
+ * @brief Runs the Memory Tic-Tac-Toe game.
+ */
 void playMemoryTTT() {
     srand(time(0));
     MemoryUI* ui = new MemoryUI();
@@ -130,7 +179,7 @@ void playMemoryTTT() {
     GameManager<char> game(board, players, ui);
     game.run();
 
-    // Cleanup
+    // Cleanup memory
     delete players[0];
     delete players[1];
     delete[] players;

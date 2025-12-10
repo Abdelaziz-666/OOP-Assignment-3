@@ -1,11 +1,31 @@
+﻿/**
+ * @file WordTTT.cpp
+ * @brief Implementation of the Word Tic-Tac-Toe game, including board logic,
+ * dictionary loading, win checking, AI move generation, and UI handling.
+ *
+ * This file contains the core logic for the Word-based Tic-Tac-Toe variant,
+ * where players place letters on a 3x3 board and attempt to form valid
+ * 3-letter dictionary words in rows, columns, or diagonals.
+ */
+
+
+ /**
+  * @brief Loads all 3-letter words from a dictionary file into a set.
+  *
+  * This function opens the specified dictionary file, reads all words,
+  * converts them to uppercase, and stores only 3-letter words inside
+  * the internal dictionary set for fast lookup (O(log n)).
+  *
+  * @param filename Path to the dictionary file.
+  */
 #include "WordTTT.h"
 #include <iostream>
 #include <ctime>
 
 using namespace std;
 
-// ====== Dictionary loader ======
-// Load 3-letter words from file into a set for quick lookup
+
+
 void WordBoard::load_dictionary(const string& filename) {
     ifstream fin(filename);
     if (!fin) {
@@ -22,8 +42,17 @@ void WordBoard::load_dictionary(const string& filename) {
     fin.close();
 }
 
-// ====== Update board ======
-// Place a letter on the board if cell is empty
+/**
+ * @brief Attempts to place a letter on the board at a specific position.
+ *
+ * The function ensures the coordinates are within bounds (0-2)
+ * and that the cell is empty before placing the letter.
+ *
+ * @param move Pointer to a Move object containing (x,y) and the letter.
+ * @return true  If the move is valid and the letter was placed.
+ * @return false If the move is out of bounds or cell already occupied.
+ */
+
 bool WordBoard::update_board(Move<char>* move) {
     int x = move->get_x();
     int y = move->get_y();
@@ -36,8 +65,18 @@ bool WordBoard::update_board(Move<char>* move) {
     return true;
 }
 
-// ====== Win check ======
-// Check all rows, columns, and diagonals for 3-letter words in dictionary
+/**
+ * @brief Checks whether a valid 3-letter dictionary word exists on the board.
+ *
+ * The function scans all rows, all columns, and both diagonals.
+ * If any 3-letter sequence matches an entry in the loaded dictionary,
+ * the player is considered to have won.
+ *
+ * @param player Pointer to the current player (not used directly here).
+ * @return true  If any row/column/diagonal forms a valid word.
+ * @return false Otherwise.
+ */
+
 bool WordBoard::is_win(Player<char>* player) {
     for (int i = 0; i < 3; i++) {
         string row = "", col = "";
@@ -60,8 +99,16 @@ bool WordBoard::is_win(Player<char>* player) {
     return false;
 }
 
-// ====== Draw check ======
-// Draw if all cells are filled and no winner
+/**
+ * @brief Determines whether the game ended in a draw.
+ *
+ * A draw occurs when the board is completely full and no player has won.
+ *
+ * @param player Unused parameter (kept for compatibility).
+ * @return true  If all cells are filled and no winner exists.
+ * @return false If at least one empty cell remains.
+ */
+
 bool WordBoard::is_draw(Player<char>*) {
     for (int i = 0; i < 3; i++)
         for (int j = 0; j < 3; j++)
@@ -69,49 +116,105 @@ bool WordBoard::is_draw(Player<char>*) {
     return true;
 }
 
-// Check if game is over (win or draw)
+/**
+ * @brief Checks whether the game is over due to win or draw.
+ *
+ * @param player Pointer to the current player.
+ * @return true If either player has won or if the board is full (draw).
+ */
 bool WordBoard::game_is_over(Player<char>* player) {
     return is_win(player) || is_draw(player);
 }
 
-// ====== UI: get_move ======
-// Ask human for input or generate random move for computer
+
+/**
+ * @brief Gets the next move for a player (human or computer).
+ *
+ * For HUMAN players:
+ * - Prompts user to enter (row, col, letter).
+ *
+ * For COMPUTER players (Smart AI):
+ * - Simulates placing letters 'A' to 'Z' on all empty cells.
+ * - Checks dictionary for immediate win.
+ * - Selects winning move or random valid move.
+ *
+ * @param player Pointer to the player making the move.
+ * @return Pointer to a newly allocated Move object representing the chosen move.
+ */
+
 Move<char>* WordUI::get_move(Player<char>* player) {
     int x, y;
     char c;
+
+    auto boardPtr = static_cast<WordBoard*>(player->get_board_ptr());
 
     if (player->get_type() == PlayerType::HUMAN) {
         cout << player->get_name() << "'s turn.\n";
         cout << "Enter row(0-2), col(0-2), letter(A-Z): ";
         cin >> x >> y >> c;
         c = toupper(c); // convert to uppercase
+        return new Move<char>(x, y, c);
     }
-    else { // COMPUTER move
-        auto board_matrix = player->get_board_ptr()->get_board_matrix();
-        vector<pair<int, int>> empty_cells;
-        for (int i = 0; i < 3; i++)
-            for (int j = 0; j < 3; j++)
-                if (board_matrix[i][j] == '-') empty_cells.push_back({ i,j });
-        if (empty_cells.empty()) return nullptr;
-        int idx = rand() % empty_cells.size();
-        x = empty_cells[idx].first;
-        y = empty_cells[idx].second;
-        c = 'A' + (rand() % 26); // random letter
-        cout << player->get_name() << " (Computer) chooses: " << c
-            << " at (" << x << "," << y << ")\n";
+
+    // ====================================================
+    //                  SMART AI MOVE
+    // ====================================================
+
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            if (boardPtr->get_cell_content(i, j) == '-') {
+                for (char letter = 'A'; letter <= 'Z'; letter++) {
+                    boardPtr->set_cell(i, j, letter);
+
+                    if (boardPtr->is_win(player)) {
+                        boardPtr->set_cell(i, j, '-'); // Undo
+                        cout << player->get_name() << " (Smart AI) chooses: " << letter
+                            << " at (" << i << "," << j << ")\n";
+                        return new Move<char>(i, j, letter);
+                    }
+                    boardPtr->set_cell(i, j, '-'); // Undo
+                }
+            }
+        }
     }
+
+    // Random move fallback
+    do {
+        x = rand() % 3;
+        y = rand() % 3;
+    } while (boardPtr->get_cell_content(x, y) != '-');
+
+    c = (rand() % 26) + 'A';
+
+    cout << player->get_name() << " (Smart AI) chooses: " << c
+        << " at (" << x << "," << y << ")\n";
 
     return new Move<char>(x, y, c);
 }
 
-// ====== UI: create player ======
-// Create a Player object with given name, symbol, and type
+/**
+ * @brief Creates a new Player object with a name, symbol, and type.
+ *
+ * @param name   Name of the player.
+ * @param symbol Character used to represent player moves.
+ * @param type   HUMAN or COMPUTER.
+ * @return Newly created Player pointer.
+ */
+
 Player<char>* WordUI::create_player(string& name, char symbol, PlayerType type) {
     return new Player<char>(name, symbol, type);
 }
 
-// ====== UI: setup players ======
-// Ask users for names and types, set board for both
+/**
+ * @brief Interactively sets up two players (names and types).
+ *
+ * Prompts both players for:
+ * - Name
+ * - Player type (Human or Computer)
+ *
+ * @return Array of two Player pointers.
+ */
+
 Player<char>** WordUI::setup_players() {
     Player<char>** players = new Player<char>*[2];
 
@@ -131,20 +234,27 @@ Player<char>** WordUI::setup_players() {
     PlayerType type2 = (choice2 == 2 ? PlayerType::COMPUTER : PlayerType::HUMAN);
     players[1] = create_player(name2, '2', type2);
 
-    WordBoard* board = new WordBoard();
-    players[0]->set_board_ptr(board);
-    players[1]->set_board_ptr(board);
-
     return players;
 }
 
-// ====== playWordTTT ======
-// Setup game and run loop
+/**
+ * @brief Entry point for launching the Word Tic-Tac-Toe game.
+ *
+ * This function:
+ * - Creates UI and board objects.
+ * - Sets up players.
+ * - Executes the game loop using GameManager.
+ * - Cleans up all allocated memory.
+ */
+
 void playWordTTT() {
     WordUI* ui = new WordUI();
     WordBoard* board = new WordBoard();
 
     Player<char>** players = ui->setup_players();
+
+    players[0]->set_board_ptr(board);
+    players[1]->set_board_ptr(board);
 
     GameManager<char> game(board, players, ui);
     game.run();
