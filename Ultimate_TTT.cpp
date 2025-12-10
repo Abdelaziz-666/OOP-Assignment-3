@@ -50,7 +50,6 @@ bool Ultimate_Board::update_board(Move<char>* move) {
     int mini_r = x / 3;
     int mini_c = y / 3;
 
-    // تحديث حالة الميني-بورد
     if (mini_board_status[mini_r][mini_c] == ' ') {
         char win = check_mini_board_win(mini_r, mini_c);
         if (win != 0) mini_board_status[mini_r][mini_c] = win;
@@ -58,17 +57,15 @@ bool Ultimate_Board::update_board(Move<char>* move) {
             bool full = true;
             for (int i = mini_r * 3; i < mini_r * 3 + 3; i++)
                 for (int j = mini_c * 3; j < mini_c * 3 + 3; j++)
-                    if (board[i][j] == 0) full = false;
+                    if (board[i][j] == ' ') full = false;
             if (full) mini_board_status[mini_r][mini_c] = 'D';
         }
     }
 
-    // حساب الميني-بورد القادمة
     int next_r = x % 3;
     int next_c = y % 3;
 
     if (mini_board_status[next_r][next_c] != 0) {
-        // إذا الميني-بورد كاملة أو مغلقة، حرية اللعب
         next_active_row = -1;
         next_active_col = -1;
     }
