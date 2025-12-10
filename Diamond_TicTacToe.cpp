@@ -425,6 +425,11 @@ int Diamond_Player::minimax(Diamond_Board* board, int depth, bool is_max, int al
     for (int i = 0; i < 5; i++)
         for (int j = 0; j < 5; j++)
             if (matrix[i][j] == 0 && !(i == 2 && j == 2)) moves.push_back({ i, j });
+    for (int i = 0; i < 5; i++) {
+        for (int j = 0; j < 5; j++) {
+            if (matrix[i][j] == 0) moves.push_back({i, j});
+        }
+    }
 
     if (is_max) {
         int best = INT_MIN;
@@ -440,6 +445,18 @@ int Diamond_Player::minimax(Diamond_Board* board, int depth, bool is_max, int al
         return best;
     }
     else {
+            board->increment_moves(); 
+
+            best = max(best, minimax(board, depth - 1, false, alpha, beta, ai_symbol, human_symbol));
+            
+            board->set_cell(m.first, m.second, 0);
+            board->decrement_moves();
+
+            alpha = max(alpha, best);
+            if (beta <= alpha) break; 
+        }
+        return best;
+    } else {
         int best = INT_MAX;
         for (auto m : moves) {
             board->set_cell(m.first, m.second, human_symbol);
@@ -447,6 +464,12 @@ int Diamond_Player::minimax(Diamond_Board* board, int depth, bool is_max, int al
             best = min(best, minimax(board, depth - 1, true, alpha, beta, ai_symbol, human_symbol));
             board->set_cell(m.first, m.second, 0);
             board->decrement_moves();
+
+            best = min(best, minimax(board, depth - 1, true, alpha, beta, ai_symbol, human_symbol));
+            
+            board->set_cell(m.first, m.second, 0);
+            board->decrement_moves();
+
             beta = min(beta, best);
             if (beta <= alpha) break;
         }
@@ -511,6 +534,31 @@ Move<char>* Diamond_Player::get_optimal_move(Board<char>* board) {
 
         int moveVal = minimax(d_board, search_depth, false, INT_MIN, INT_MAX, ai_sym, hu_sym);
 
+Move<char>* Diamond_Player::get_optimal_move(Board<char>* board) {
+    Diamond_Board* d_board = dynamic_cast<Diamond_Board*>(board);
+    if (!d_board) return new Move<char>(0, 0, this->symbol); 
+
+    char ai_sym = this->symbol;
+    char hu_sym = (ai_sym == 'X') ? 'O' : 'X';
+    
+    int bestVal = INT_MIN;
+    int bestX = -1, bestY = -1;
+
+    vector<pair<int, int>> moves;
+    auto matrix = d_board->get_board_matrix();
+    for (int i = 0; i < 5; i++) {
+        for (int j = 0; j < 5; j++) {
+            if (matrix[i][j] == 0) moves.push_back({i, j});
+        }
+    }
+
+    // Root of Minimax (Depth 3)
+    for (auto m : moves) {
+        d_board->set_cell(m.first, m.second, ai_sym);
+        d_board->increment_moves();
+        
+        int moveVal = minimax(d_board, 3, false, INT_MIN, INT_MAX, ai_sym, hu_sym);
+        
         d_board->set_cell(m.first, m.second, 0);
         d_board->decrement_moves();
 
@@ -523,6 +571,13 @@ Move<char>* Diamond_Player::get_optimal_move(Board<char>* board) {
     if (bestX == -1) return new Move<char>(-1, -1, ai_sym);
     return new Move<char>(bestX, bestY, ai_sym);
 }
+
+    
+    if (bestX == -1) return new Move<char>(-1, -1, ai_sym);
+
+    return new Move<char>(bestX, bestY, ai_sym);
+}
+
 
 // =============================================================================
 // Diamond_UI Implementation
@@ -544,6 +599,15 @@ Player<char>* Diamond_UI::create_player(string& name, char symbol, PlayerType ty
  * @return Pointer to the chosen Move.
  */
 Move<char>* Diamond_UI::get_move(Player<char>* player) {
+Player<char>* Diamond_UI::create_player(string& name, char symbol, PlayerType type) {
+    if (type == PlayerType::COMPUTER) {
+        return new Diamond_Player(name, symbol, type);
+    }
+    return new Player<char>(name, symbol, type);
+}
+
+Move<char>* Diamond_UI::get_move(Player<char>* player) {
+    // 1. smart AI
     if (player->get_type() == PlayerType::COMPUTER) {
         Diamond_Player* ai_player = dynamic_cast<Diamond_Player*>(player);
         if (ai_player) {
@@ -556,6 +620,20 @@ Move<char>* Diamond_UI::get_move(Player<char>* player) {
                 if (matrix[i][j] == 0) return new Move<char>(i, j, player->get_symbol());
         return new Move<char>(-1, -1, player->get_symbol());
     }
+        
+        // pick first empty cell if AI cast fails
+        auto matrix = player->get_board_ptr()->get_board_matrix();
+        for(int i=0; i<5; i++) {
+            for(int j=0; j<5; j++) {
+                if(matrix[i][j] == 0) {
+                     return new Move<char>(i, j, player->get_symbol());
+                }
+            }
+        }
+        return new Move<char>(-1, -1, player->get_symbol());
+    } 
+    
+    // 2. human Input
     int x, y;
     while (true) {
         cout << player->get_name() << " (" << player->get_symbol() << "), enter row and col (0-4): ";
@@ -568,6 +646,15 @@ Move<char>* Diamond_UI::get_move(Player<char>* player) {
             else cout << "Out of bounds! Try again.\n";
         }
         else {
+                if (player->get_board_ptr()->get_board_matrix()[x][y] == 0) {
+                     return new Move<char>(x, y, player->get_symbol());
+                } else {
+                     cout << "Cell occupied! Try again.\n";
+                }
+            } else {
+                cout << "Out of bounds! Try again.\n";
+            }
+        } else {
             cin.clear();
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
             cout << "Invalid input format. Try again.\n";
@@ -714,7 +801,17 @@ void playDiamondTTT() {
             }
         }
     }
+// =============================================================================
+// Launcher Function
+// =============================================================================
+void playDiamondTTT() {
+    Diamond_UI* ui = new Diamond_UI();
+    Diamond_Board* board = new Diamond_Board();
 
+    Player<char>** players = ui->setup_players();
+
+    GameManager<char> game(board, players, ui);
+    game.run();
     delete board;
     delete ui;
     delete players[0];

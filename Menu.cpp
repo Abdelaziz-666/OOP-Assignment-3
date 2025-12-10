@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file main.cpp
  * @brief Main Entry Point for the Gaming Hub
  *
@@ -45,6 +45,9 @@
 #include "WordTTT.h"
 #include "SUS_Game.h"
 #include "MisereTicTacToe.h"
+#include "Diamond_TicTacToe.h"
+#include "Ultimate_TTT.h"
+
 #include "PyramidTTT.h"
 #include "InfinityTTT.h"
 #include "FourInARow.h"
