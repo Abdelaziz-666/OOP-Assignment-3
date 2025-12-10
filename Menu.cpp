@@ -94,7 +94,6 @@ struct GameOption {
 
 int main() {
     vector<GameOption> games = {
-        {"Standard 3x3 Tic-Tac-Toe", 99},
         {"SUS Game Challenge", 1},
         {"Four In A Row", 2},
         {"5x5 Tic-Tac-Toe", 3},
@@ -161,7 +160,6 @@ int main() {
                     case 10: playObstaclesTTT(); break;
                     case 11: playInfinityTTT(); break;
                     case 13: playMemoryTTT(); break;
-                    case 99: /* Game 99 */ break;
                 }
 
                 cout << "\nPress Enter to return to menu...";
